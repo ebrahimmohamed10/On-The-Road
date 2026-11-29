@@ -384,8 +384,8 @@ class _PersonalDetailsScreenState extends ConsumerState<PersonalDetailsScreen> {
     super.dispose();
   }
 
-  void _onSaveAndContinue() {
-    if (widget.editProfile) {
+void _onSaveAndContinue() {
+    if (widget.editProfile && !widget.driverOnboarding) {
       if (!_isEditing) {
         setState(() => _isEditing = true);
         return;
@@ -523,7 +523,33 @@ class _PersonalDetailsScreenState extends ConsumerState<PersonalDetailsScreen> {
       );
       return;
     }
-    final dobString = dob.toIso8601String().split('T').first;
+final dobString = dob.toIso8601String().split('T').first;
+    if (_savedDocumentPaths.isEmpty) {
+      if (_idFrontPhoto == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('صوّر الوجه الأمامي للبطاقة بالكاميرا أولاً.'),
+          ),
+        );
+        return;
+      }
+      context.push(
+        '/verification/identity',
+        extra: {
+          'role': widget.role,
+          'nationalId': nationalId,
+          'dateOfBirth': dob.toIso8601String(),
+          'idFrontPath': _idFrontPhoto!.path,
+          'documentPaths': {
+            for (final entry in _editedDocuments.entries)
+              entry.key: entry.value.path,
+          },
+          'gender': _selectedGender,
+          'city': _cityController.text.trim(),
+        },
+      );
+      return;
+    }
     if (_editedDocuments.isNotEmpty) {
       await _submitChangedDocuments(nationalId: nationalId, dateOfBirth: dob);
       return;
@@ -1060,10 +1086,12 @@ class _PersonalDetailsScreenState extends ConsumerState<PersonalDetailsScreen> {
                       const SizedBox(height: 36),
 
                       // زر حفظ ومتابعة
-                      ElevatedButton(
+                     ElevatedButton(
                         onPressed: _onSaveAndContinue,
                         child: Text(
-                          widget.editProfile
+                          widget.driverOnboarding
+                              ? AppStrings.saveAndContinue(context)
+                              : widget.editProfile
                               ? _isEditing
                                     ? AppStrings.tr(
                                         context,

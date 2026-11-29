@@ -42,7 +42,7 @@ class _InAppCameraScreenState extends State<InAppCameraScreen> {
       _error = null;
     });
 
-    // On Android, try GMS Document Scanner first for back-facing document scans
+// On Android, try GMS Document Scanner first for back-facing document scans
     if (Platform.isAndroid && !widget.front) {
       try {
         final path = await _documentScanner.invokeMethod<String>(
@@ -52,8 +52,8 @@ class _InAppCameraScreenState extends State<InAppCameraScreen> {
           Navigator.of(context).pop<XFile>(XFile(path));
           return;
         }
-      } catch (_) {
-        // Fall back to standard camera if GMS scanner is not available
+      } catch (e, st) {
+        debugPrint('GMS Document Scanner failed: $e\n$st');
       }
     }
 
