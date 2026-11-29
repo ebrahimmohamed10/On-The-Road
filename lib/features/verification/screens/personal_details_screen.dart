@@ -158,22 +158,27 @@ class _PersonalDetailsScreenState extends ConsumerState<PersonalDetailsScreen> {
       // Keep the form usable for a fresh or manually re-entered submission.
     } finally {
       if (mounted) {
-        setState(() {
-          if (!_hasSavedDetails) _isEditing = true;
-          _loadingSavedDetails = false;
-        });
         final front = _savedDocumentPaths['national_id_front'];
         final back = _savedDocumentPaths['national_id_back'];
         final faceFront = _savedDocumentPaths['face_scan_front'];
         final faceRight = _savedDocumentPaths['face_scan_right'];
         final faceLeft = _savedDocumentPaths['face_scan_left'];
-        if (widget.driverOnboarding &&
+
+        final shouldForward =
+            widget.driverOnboarding &&
             _hasSavedDetails &&
             front != null &&
             back != null &&
             faceFront != null &&
             faceRight != null &&
-            faceLeft != null) {
+            faceLeft != null;
+
+        setState(() {
+          if (!_hasSavedDetails) _isEditing = true;
+          _loadingSavedDetails = shouldForward;
+        });
+
+        if (shouldForward) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (!mounted) return;
             context.pushReplacement(

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -41,6 +42,10 @@ final driverPendingBookingsProvider =
 class TripService {
   final SupabaseClient _client;
   TripService(this._client);
+
+  static final RegExp _uuidPattern = RegExp(
+    r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+  );
 
   User? get currentUser => _client.auth.currentUser;
 
@@ -191,7 +196,9 @@ class TripService {
       final query = _client
           .from('bookings')
           .select(
-            '*, trip:trips(*, driver:profiles!driver_id(id, name, avatar_url, rating, trips_count, car_model, car_color, car_plate))',
+            '*, trip:trips(*, '
+            'vehicle:vehicles!trips_vehicle_id_fkey(make, model, color, plate), '
+            'driver:profiles!driver_id(id, name, avatar_url, rating, trips_count, car_model, car_color))',
           )
           .eq('passenger_id', user.id);
 
@@ -206,9 +213,20 @@ class TripService {
             .order('created_at', ascending: false);
       }
 
-      return List<Map<String, dynamic>>.from(rows);
+      return rows.map<Map<String, dynamic>>((row) {
+        final booking = Map<String, dynamic>.from(row as Map);
+        final trip = booking['trip'];
+        if (trip is Map) {
+          final driver = trip['driver'];
+          final vehicle = trip['vehicle'];
+          if (driver is Map && vehicle is Map) {
+            driver['car_plate'] = vehicle['plate'];
+          }
+        }
+        return booking;
+      }).toList();
     } catch (e) {
-      // In dev or if RLS restricts, return empty list gracefully
+      debugPrint('TripService.getMyBookings failed: $e');
       return const [];
     }
   }
@@ -265,16 +283,21 @@ class TripService {
     }
   }
   /// Fetches vehicles registered for the driver.
-  Future<List<Map<String, dynamic>>> getDriverVehicles() async {
+  Future<List<Map<String, dynamic>>> getDriverVehicles({
+    bool approvedOnly = false,
+  }) async {
     final user = currentUser;
     if (user == null) return const [];
     try {
-      final rows = await _client
+      var query = _client
           .from('vehicles')
           .select('id, make, model, color, plate, seats, status')
           .eq('owner_id', user.id);
+      if (approvedOnly) query = query.eq('status', 'approved');
+      final rows = await query;
       return List<Map<String, dynamic>>.from(rows);
-    } catch (_) {
+    } catch (e) {
+      debugPrint('TripService.getDriverVehicles failed: $e');
       return const [];
     }
   }
@@ -290,13 +313,14 @@ class TripService {
           .select('''
             *,
             segments:trip_segments(*),
-            bookings:bookings(id, status, seats_booked, total_price, pickup_city, dropoff_city, passenger:profiles!passenger_id(id, name, phone, avatar_url))
+            bookings:bookings(id, status, seats_booked, total_price, pickup_city, dropoff_city, passenger:profiles!passenger_id(id, name, avatar_url))
           ''')
           .eq('driver_id', user.id)
           .order('departure_time', ascending: false);
 
       return List<Map<String, dynamic>>.from(rows);
-    } catch (_) {
+    } catch (e) {
+      debugPrint('TripService.getDriverTrips (with bookings) failed: $e');
       try {
         final rows = await _client
             .from('trips')
@@ -329,14 +353,15 @@ class TripService {
             status,
             created_at,
             trip:trips!inner(id, driver_id, origin_city, destination_city, departure_time),
-            passenger:profiles!passenger_id(id, name, phone, avatar_url, rating)
+            passenger:profiles!passenger_id(id, name, avatar_url, rating)
           ''')
           .eq('trip.driver_id', user.id)
           .eq('status', 'pending')
           .order('created_at', ascending: false);
 
       return List<Map<String, dynamic>>.from(rows);
-    } catch (_) {
+    } catch (e) {
+      debugPrint('TripService.getDriverPendingBookings failed: $e');
       return const [];
     }
   }
@@ -406,83 +431,57 @@ class TripService {
 
   /// Creates and publishes a new trip.
   Future<String> createAndPublishTrip({
-    String? vehicleId,
+    required String? vehicleId,
     required List<String> cityIds,
-    required List<String> cityNames,
     required DateTime departureTime,
     required DateTime arrivalTime,
     required int totalSeats,
     required List<int> legPrices,
     String? notes,
   }) async {
-    final user = currentUser;
-    if (user == null) throw const BookingAuthException();
+    if (currentUser == null) throw const BookingAuthException();
+    if (vehicleId == null || vehicleId.isEmpty) {
+      throw const TripServiceException(
+        'You need an approved vehicle before publishing a trip.',
+      );
+    }
+    if (cityIds.length < 2 || !cityIds.every(_uuidPattern.hasMatch)) {
+      throw const TripServiceException(
+        'Cities could not be loaded from the server. Check your connection and try again.',
+      );
+    }
+    if (legPrices.length != cityIds.length - 1 ||
+        legPrices.any((price) => price <= 0)) {
+      throw const TripServiceException(
+        'Enter a valid fare for every leg of the route.',
+      );
+    }
 
-    // Try PostgreSQL RPC create_trip_draft & publish_trip
-    if (vehicleId != null) {
-      try {
-        final legPricesMinor = legPrices.map((p) => p * 100).toList();
-        final tripId = await _client.rpc(
-          'create_trip_draft',
-          params: {
-            'p_vehicle_id': vehicleId,
-            'p_city_path': cityIds,
-            'p_departure_time': departureTime.toUtc().toIso8601String(),
-            'p_arrival_time': arrivalTime.toUtc().toIso8601String(),
-            'p_total_seats': totalSeats,
-            'p_leg_prices_minor': legPricesMinor,
-            'p_notes': notes,
-          },
+    try {
+      final created = await _client.rpc(
+        'create_trip_draft',
+        params: {
+          'p_vehicle_id': vehicleId,
+          'p_city_path': cityIds,
+          'p_departure_time': departureTime.toUtc().toIso8601String(),
+          'p_arrival_time': arrivalTime.toUtc().toIso8601String(),
+          'p_total_seats': totalSeats,
+          'p_leg_prices_minor': legPrices.map((price) => price * 100).toList(),
+          'p_notes': notes,
+        },
+      );
+      final tripId = created?.toString();
+      if (tripId == null || tripId.isEmpty) {
+        throw const TripServiceException(
+          'The server did not return a trip id.',
         );
-
-        if (tripId != null) {
-          await _client.rpc(
-            'publish_trip',
-            params: {'p_trip_id': tripId.toString()},
-          );
-          return tripId.toString();
-        }
-      } catch (_) {
-        // Fallback to direct insertion below
       }
+      await _client.rpc('publish_trip', params: {'p_trip_id': tripId});
+      return tripId;
+    } on PostgrestException catch (e) {
+      debugPrint('createAndPublishTrip RPC failed: ${e.code} ${e.message}');
+      throw TripServiceException(e.message);
     }
-
-    // Direct insertion fallback
-    final originCity = cityNames.first;
-    final destinationCity = cityNames.last;
-
-    final tripRow = await _client
-        .from('trips')
-        .insert({
-          'driver_id': user.id,
-          'vehicle_id': ?vehicleId,
-          'origin_city': originCity,
-          'destination_city': destinationCity,
-          'departure_time': departureTime.toUtc().toIso8601String(),
-          'arrival_time': arrivalTime.toUtc().toIso8601String(),
-          'total_seats': totalSeats,
-          'status': 'published',
-          if (notes != null && notes.isNotEmpty) 'notes': notes,
-        })
-        .select()
-        .single();
-
-    final tripId = tripRow['id'].toString();
-
-    // Insert segments
-    for (int i = 0; i < cityNames.length - 1; i++) {
-      final price = legPrices.length > i ? legPrices[i] : 100;
-      await _client.from('trip_segments').insert({
-        'trip_id': tripId,
-        'from_city': cityNames[i],
-        'to_city': cityNames[i + 1],
-        'segment_order': i + 1,
-        'price': price,
-        'price_minor': price * 100,
-      });
-    }
-
-    return tripId;
   }
 
   /// Creates a live share token for a confirmed booking.
@@ -506,4 +505,13 @@ class TripService {
 
 class BookingAuthException implements Exception {
   const BookingAuthException();
+}
+
+class TripServiceException implements Exception {
+  const TripServiceException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
 }

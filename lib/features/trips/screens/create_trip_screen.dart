@@ -53,7 +53,7 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
     final service = ref.read(tripServiceProvider);
     try {
       final cities = await service.getActiveCities();
-      final vehicles = await service.getDriverVehicles();
+      final vehicles = await service.getDriverVehicles(approvedOnly: true);
 
       if (!mounted) return;
       setState(() {
@@ -172,7 +172,22 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
         .toList();
 
     final cityIds = _allRouteStops.map((c) => c['id'].toString()).toList();
-    final cityNames = _allRouteStops.map((c) => _cityLabel(c)).toList();
+
+    if (_selectedVehicleId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppStrings.tr(
+              context,
+              ar: 'تحتاج إلى سيارة معتمدة قبل نشر رحلة.',
+              en: 'You need an approved vehicle before publishing a trip.',
+            ),
+          ),
+          backgroundColor: const Color(0xFFEF4444),
+        ),
+      );
+      return;
+    }
 
     setState(() => _isPublishing = true);
 
@@ -180,7 +195,6 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
       await ref.read(tripServiceProvider).createAndPublishTrip(
             vehicleId: _selectedVehicleId,
             cityIds: cityIds,
-            cityNames: cityNames,
             departureTime: fullDeparture,
             arrivalTime: arrivalTime,
             totalSeats: _totalSeats,
