@@ -680,12 +680,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   // خيارات الإعدادات
                   if (role == 'driver') ...[
                     _buildTile(
-                      icon: Icons.dashboard_customize_rounded,
-                      title: AppStrings.driverDashboard(context),
-                      iconColor: const Color(0xFFF59E0B),
-                      onTap: () => context.go('/driver/home'),
-                    ),
-                    _buildTile(
                       icon: Icons.directions_car_filled_outlined,
                       title: AppStrings.vehicleInfo(context),
                       onTap: () => context.push(
@@ -802,7 +796,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ],
               ),
             ),
-      bottomNavigationBar: const AppBottomNav(currentIndex: 3),
+      bottomNavigationBar: AppBottomNav(currentIndex: role == 'driver' ? 4 : 3),
     );
   }
 }

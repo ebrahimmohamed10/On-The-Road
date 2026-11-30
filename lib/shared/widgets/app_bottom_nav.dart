@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/constants/app_strings.dart';
 
-class AppBottomNav extends StatelessWidget {
+class AppBottomNav extends StatefulWidget {
   final int currentIndex;
 
   const AppBottomNav({
@@ -11,9 +12,44 @@ class AppBottomNav extends StatelessWidget {
   });
 
   @override
+  State<AppBottomNav> createState() => _AppBottomNavState();
+}
+
+class _AppBottomNavState extends State<AppBottomNav> {
+  static bool? _cachedIsDriver;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkDriverRole();
+  }
+
+  Future<void> _checkDriverRole() async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) {
+      _cachedIsDriver = false;
+      return;
+    }
+    try {
+      final res = await Supabase.instance.client
+          .from('profiles')
+          .select('role')
+          .eq('id', user.id)
+          .maybeSingle();
+      final isDriver = res?['role'] == 'driver';
+      if (mounted && _cachedIsDriver != isDriver) {
+        setState(() => _cachedIsDriver = isDriver);
+      } else {
+        _cachedIsDriver = isDriver;
+      }
+    } catch (_) {}
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final isDriver = _cachedIsDriver ?? false;
 
     return Container(
       decoration: BoxDecoration(
@@ -56,9 +92,18 @@ class AppBottomNav extends StatelessWidget {
                 label: AppStrings.navMessages(context),
                 route: '/chat/inbox',
               ),
+              if (isDriver)
+                _buildNavItem(
+                  context,
+                  index: 3,
+                  icon: Icons.dashboard_customize_outlined,
+                  activeIcon: Icons.dashboard_customize_rounded,
+                  label: AppStrings.tr(context, ar: 'لوحة السائق', en: 'Driver'),
+                  route: '/driver/home',
+                ),
               _buildNavItem(
                 context,
-                index: 3,
+                index: isDriver ? 4 : 3,
                 icon: Icons.person_outline_rounded,
                 activeIcon: Icons.person_rounded,
                 label: AppStrings.navAccount(context),
@@ -79,7 +124,7 @@ class AppBottomNav extends StatelessWidget {
     required String label,
     required String route,
   }) {
-    final isSelected = currentIndex == index;
+    final isSelected = widget.currentIndex == index;
     final activeColor = const Color(0xFFF59E0B);
     final inactiveColor = const Color(0xFF94A3B8);
 
@@ -91,7 +136,7 @@ class AppBottomNav extends StatelessWidget {
       },
       borderRadius: BorderRadius.circular(12),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -115,4 +160,3 @@ class AppBottomNav extends StatelessWidget {
     );
   }
 }
-

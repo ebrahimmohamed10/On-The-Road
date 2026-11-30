@@ -5,7 +5,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../shared/widgets/language_theme_actions.dart';
 import '../../../shared/widgets/notification_bell_button.dart';
 import '../services/trip_service.dart';
-
+import '../../../shared/widgets/app_bottom_nav.dart';
 class DriverHomeScreen extends ConsumerStatefulWidget {
   const DriverHomeScreen({super.key});
 
@@ -188,18 +188,9 @@ class _DriverHomeScreenState extends ConsumerState<DriverHomeScreen>
             ),
           ],
         ),
-        actions: [
-          const NotificationBellButton(),
-          IconButton(
-            onPressed: () => context.go('/passenger/home'),
-            tooltip: AppStrings.tr(context, ar: 'وضع الراكب', en: 'Passenger Mode'),
-            icon: const Icon(
-              Icons.swap_horiz_rounded,
-              color: Color(0xFFF59E0B),
-              size: 22,
-            ),
-          ),
-          const Padding(
+        actions: const [
+          NotificationBellButton(),
+          Padding(
             padding: EdgeInsetsDirectional.only(end: 8),
             child: LanguageThemeActions(showThemeToggle: false),
           ),
@@ -304,6 +295,7 @@ class _DriverHomeScreenState extends ConsumerState<DriverHomeScreen>
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
         ),
       ),
+      bottomNavigationBar: const AppBottomNav(currentIndex: 3),
     );
   }
 
