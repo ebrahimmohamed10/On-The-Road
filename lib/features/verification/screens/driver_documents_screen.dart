@@ -452,7 +452,7 @@ class _DriverDocumentsScreenState extends ConsumerState<DriverDocumentsScreen> {
       child: Scaffold(
         appBar: AppBar(
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+            icon: Icon(AppStrings.backIcon(context), size: 20),
             onPressed: _handleBack,
           ),
           actions: const [

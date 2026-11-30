@@ -308,7 +308,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   isArabic ? 'خدمة العملاء الهاتفية' : 'Customer Care Hotline',
                 ),
                 subtitle: const Text('19842 (24/7)'),
-                trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
+                trailing: Icon(AppStrings.forwardChevron(context), size: 14),
                 onTap: () {
                   Navigator.pop(ctx);
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -338,8 +338,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 title: Text(
                   isArabic ? 'واتساب الدعم الفني' : 'WhatsApp Support',
                 ),
-                subtitle: const Text('+20 100 000 0000'),
-                trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
+                subtitle: const Text(
+                  '+20 100 000 0000',
+                  textDirection: TextDirection.ltr,
+                ),
+                trailing: Icon(AppStrings.forwardChevron(context), size: 14),
                 onTap: () {
                   Navigator.pop(ctx);
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -368,7 +371,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
                 title: Text(isArabic ? 'البريد الإلكتروني' : 'Support Email'),
                 subtitle: const Text('support@ontheroad.eg'),
-                trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
+                trailing: Icon(AppStrings.forwardChevron(context), size: 14),
                 onTap: () {
                   Navigator.pop(ctx);
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -490,7 +493,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           trailing:
               trailing ??
               Icon(
-                Icons.arrow_forward_ios_rounded,
+                AppStrings.forwardChevron(context),
                 size: 16,
                 color: theme.hintColor.withValues(alpha: 0.5),
               ),

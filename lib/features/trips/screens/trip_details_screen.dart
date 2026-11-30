@@ -26,7 +26,7 @@ class TripDetailsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+          icon: Icon(AppStrings.backIcon(context), size: 20),
           onPressed: () {
             if (context.canPop()) {
               context.pop();
@@ -84,7 +84,29 @@ class TripDetailsScreen extends ConsumerWidget {
                   const SizedBox(height: 20),
 
                   if (legs.isEmpty)
-                    const Text('No route stops are configured for this trip.')
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.info_outline_rounded,
+                            size: 18,
+                            color: theme.hintColor,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              AppStrings.tr(
+                                context,
+                                ar: 'لا توجد محطات مسجلة لهذه الرحلة.',
+                                en: 'No route stops are configured for this trip.',
+                              ),
+                              style: TextStyle(color: theme.hintColor),
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
                   else ...[
                     Text(legs.first['from_city'] as String),
                     for (final leg in legs)

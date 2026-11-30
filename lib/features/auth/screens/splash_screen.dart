@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/constants/app_strings.dart';
 import '../services/auth_service.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
@@ -52,15 +53,25 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'تعذر تحميل بيانات الحساب. تحقق من الاتصال وحاول مرة أخرى.',
+                Text(
+                  AppStrings.tr(
+                    context,
+                    ar: 'تعذر تحميل بيانات الحساب. تحقق من الاتصال وحاول مرة أخرى.',
+                    en: 'Could not load account data. Check your connection and try again.',
+                  ),
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white),
+                  style: const TextStyle(color: Colors.white),
                 ),
                 const SizedBox(height: 16),
                 ElevatedButton(
                   onPressed: _checkSession,
-                  child: const Text('إعادة المحاولة'),
+                  child: Text(
+                    AppStrings.tr(
+                      context,
+                      ar: 'إعادة المحاولة',
+                      en: 'Retry',
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -104,7 +115,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'على الطريق',
+              AppStrings.appName(context),
               style: Theme.of(context).textTheme.bodyMedium
                   ?.copyWith(color: const Color(0xFF94A3B8), fontSize: 16),
             ),

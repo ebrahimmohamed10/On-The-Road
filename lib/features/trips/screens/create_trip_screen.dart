@@ -245,7 +245,7 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
       appBar: AppBar(
         title: Text(AppStrings.publishNewTrip(context)),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+          icon: Icon(AppStrings.backIcon(context), size: 20),
           onPressed: () {
             if (context.canPop()) {
               context.pop();

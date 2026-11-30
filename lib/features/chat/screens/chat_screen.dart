@@ -291,7 +291,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       appBar: AppBar(
         titleSpacing: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+          icon: Icon(AppStrings.backIcon(context), size: 20),
           onPressed: () {
             if (context.canPop()) {
               context.pop();
@@ -617,11 +617,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           color: isMe
               ? (isDark ? const Color(0xFF2C2411) : const Color(0xFFFEF3C7))
               : theme.colorScheme.surface,
-          borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(16),
-            topRight: const Radius.circular(16),
-            bottomLeft: Radius.circular(isMe ? 16 : 4),
-            bottomRight: Radius.circular(isMe ? 4 : 16),
+          borderRadius: BorderRadiusDirectional.only(
+            topStart: const Radius.circular(16),
+            topEnd: const Radius.circular(16),
+            bottomStart: Radius.circular(isMe ? 16 : 4),
+            bottomEnd: Radius.circular(isMe ? 4 : 16),
           ),
           border: Border.all(
             color: isMe

@@ -5,6 +5,7 @@ import '../../../core/constants/app_strings.dart';
 import '../../../shared/widgets/language_theme_actions.dart';
 import '../../../shared/widgets/notification_bell_button.dart';
 import '../../../shared/widgets/app_bottom_nav.dart';
+import '../../../shared/widgets/app_state_widgets.dart';
 import '../../trips/services/trip_service.dart';
 
 class MyBookingsScreen extends ConsumerStatefulWidget {
@@ -63,17 +64,13 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen>
     }
   }
 
-  String _formatDateTime(dynamic dateTimeVal) {
+  String _formatDateTime(BuildContext context, dynamic dateTimeVal) {
     if (dateTimeVal == null) return '';
     try {
       final dt = DateTime.parse(dateTimeVal.toString()).toLocal();
-      final months = [
-        'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
-        'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
-      ];
-      final monthName = months[dt.month - 1];
+      final monthName = AppStrings.monthName(context, dt.month);
       final hour = dt.hour > 12 ? dt.hour - 12 : (dt.hour == 0 ? 12 : dt.hour);
-      final period = dt.hour >= 12 ? 'م' : 'ص';
+      final period = AppStrings.amPm(context, dt.hour);
       final minute = dt.minute.toString().padLeft(2, '0');
       return '${dt.day} $monthName • $hour:$minute $period';
     } catch (_) {
@@ -164,7 +161,7 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen>
         ref.invalidate(myBookingsProvider(past));
       },
       child: asyncValue.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const AppLoadingState(),
         error: (err, stack) => _buildErrorState(context, err.toString(), past),
         data: (bookings) {
           if (bookings.isEmpty) {
@@ -195,14 +192,15 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen>
 
     final from = booking['pickup_city']?.toString() ??
         trip['origin_city']?.toString() ??
-        'القاهرة';
+        AppStrings.tr(context, ar: 'القاهرة', en: 'Cairo');
     final to = booking['dropoff_city']?.toString() ??
         trip['destination_city']?.toString() ??
-        'الإسكندرية';
-    final dateStr = _formatDateTime(trip['departure_time'] ?? booking['created_at']);
+        AppStrings.tr(context, ar: 'الإسكندرية', en: 'Alexandria');
+    final dateStr = _formatDateTime(context, trip['departure_time'] ?? booking['created_at']);
     final driverName = driver['name']?.toString() ??
         (AppStrings.isArabic(context) ? 'أحمد حسن' : 'Ahmed Hassan');
-    final car = driver['car_model']?.toString() ?? 'تويوتا كورولا';
+    final car = driver['car_model']?.toString() ??
+        AppStrings.tr(context, ar: 'تويوتا كورولا', en: 'Toyota Corolla');
     final seats = (booking['seats_booked'] as num?)?.toInt() ?? 1;
 
     final rawPrice = booking['total_price'] ?? booking['total_price_minor'];

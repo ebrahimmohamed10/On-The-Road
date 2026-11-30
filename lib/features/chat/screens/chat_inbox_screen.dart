@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../shared/widgets/language_theme_actions.dart';
 import '../../../shared/widgets/app_bottom_nav.dart';
+import '../../../shared/widgets/app_state_widgets.dart';
 import '../services/chat_service.dart';
 
 class ChatInboxScreen extends ConsumerStatefulWidget {
@@ -127,28 +128,10 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
                 ref.invalidate(conversationsProvider);
               },
               child: convAsync.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (err, _) => Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.error_outline_rounded, size: 40, color: Color(0xFFEF4444)),
-                        const SizedBox(height: 12),
-                        Text(
-                          err.toString(),
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: theme.hintColor, fontSize: 13),
-                        ),
-                        const SizedBox(height: 16),
-                        ElevatedButton(
-                          onPressed: () => ref.invalidate(conversationsProvider),
-                          child: Text(AppStrings.tr(context, ar: 'إعادة المحاولة', en: 'Retry')),
-                        ),
-                      ],
-                    ),
-                  ),
+                loading: () => const AppLoadingState(),
+                error: (err, _) => AppErrorState(
+                  message: err.toString(),
+                  onRetry: () => ref.invalidate(conversationsProvider),
                 ),
                 data: (conversations) {
                   // Filter according to search query

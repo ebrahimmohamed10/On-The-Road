@@ -580,4 +580,32 @@ class AppStrings {
       tr(context, ar: 'الإسعاف المصري (123)', en: 'Ambulance (123)');
   static String trafficEmergency(BuildContext context) =>
       tr(context, ar: 'طوارئ المرور (01221110000)', en: 'Traffic Emergency');
+
+  // RTL-aware directional icons
+  static IconData backIcon(BuildContext context) =>
+      Directionality.of(context) == TextDirection.rtl
+          ? Icons.arrow_forward_ios_rounded
+          : Icons.arrow_back_ios_new_rounded;
+
+  static IconData forwardChevron(BuildContext context) =>
+      Directionality.of(context) == TextDirection.rtl
+          ? Icons.arrow_back_ios_new_rounded
+          : Icons.arrow_forward_ios_rounded;
+
+  static String monthName(BuildContext context, int month) {
+    const arMonths = [
+      'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+      'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+    ];
+    const enMonths = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    ];
+    final idx = (month - 1).clamp(0, 11);
+    return isArabic(context) ? arMonths[idx] : enMonths[idx];
+  }
+
+  static String amPm(BuildContext context, int hour) => isArabic(context)
+      ? (hour >= 12 ? 'م' : 'ص')
+      : (hour >= 12 ? 'PM' : 'AM');
 }

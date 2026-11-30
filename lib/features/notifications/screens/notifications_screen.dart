@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../shared/widgets/app_state_widgets.dart';
 import '../services/notification_service.dart';
 
 class NotificationsScreen extends ConsumerStatefulWidget {
@@ -107,7 +108,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       appBar: AppBar(
         title: Text(AppStrings.notificationsTitle(context)),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+          icon: Icon(AppStrings.backIcon(context), size: 20),
           onPressed: () {
             if (context.canPop()) {
               context.pop();
@@ -141,12 +142,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           ref.invalidate(unreadNotificationsCountProvider);
         },
         child: notificationsAsync.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (err, _) => Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Text(err.toString(), textAlign: TextAlign.center),
-            ),
+          loading: () => const AppLoadingState(),
+          error: (err, _) => AppErrorState(
+            message: err.toString(),
+            onRetry: () => ref.invalidate(notificationsProvider),
           ),
           data: (notifications) {
             if (notifications.isEmpty) {

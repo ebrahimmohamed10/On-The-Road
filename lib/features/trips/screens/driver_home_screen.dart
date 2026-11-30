@@ -6,6 +6,7 @@ import '../../../shared/widgets/language_theme_actions.dart';
 import '../../../shared/widgets/notification_bell_button.dart';
 import '../services/trip_service.dart';
 import '../../../shared/widgets/app_bottom_nav.dart';
+import '../../../shared/widgets/app_state_widgets.dart';
 class DriverHomeScreen extends ConsumerStatefulWidget {
   const DriverHomeScreen({super.key});
 
@@ -240,8 +241,11 @@ class _DriverHomeScreenState extends ConsumerState<DriverHomeScreen>
               ref.invalidate(driverTripsProvider);
             },
             child: tripsAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (err, _) => Center(child: Text(err.toString())),
+              loading: () => const AppLoadingState(),
+              error: (err, _) => AppErrorState(
+                message: err.toString(),
+                onRetry: () => ref.invalidate(driverTripsProvider),
+              ),
               data: (trips) {
                 if (trips.isEmpty) {
                   return _buildEmptyTripsState(context, theme);
@@ -265,8 +269,11 @@ class _DriverHomeScreenState extends ConsumerState<DriverHomeScreen>
               ref.invalidate(driverPendingBookingsProvider);
             },
             child: requestsAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (err, _) => Center(child: Text(err.toString())),
+              loading: () => const AppLoadingState(),
+              error: (err, _) => AppErrorState(
+                message: err.toString(),
+                onRetry: () => ref.invalidate(driverPendingBookingsProvider),
+              ),
               data: (requests) {
                 if (requests.isEmpty) {
                   return _buildEmptyRequestsState(context, theme);
@@ -783,7 +790,8 @@ class _DriverHomeScreenState extends ConsumerState<DriverHomeScreen>
                   itemBuilder: (ctx, idx) {
                     final b = bookings[idx];
                     final p = b['passenger'] as Map<String, dynamic>? ?? {};
-                    final name = p['name']?.toString() ?? 'راكب';
+                    final name = p['name']?.toString() ??
+                        AppStrings.tr(context, ar: 'راكب', en: 'Passenger');
                     final phone = p['phone']?.toString() ?? '';
                     final seats = b['seats_booked'] ?? 1;
                     return ListTile(

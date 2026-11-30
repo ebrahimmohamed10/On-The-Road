@@ -241,15 +241,16 @@ class PassengerHomeScreen extends ConsumerWidget {
                 final driver = trip['driver'] as Map<String, dynamic>? ?? {};
                 final from = booking['pickup_city']?.toString() ??
                     trip['origin_city']?.toString() ??
-                    'القاهرة';
+                    AppStrings.tr(context, ar: 'القاهرة', en: 'Cairo');
                 final to = booking['dropoff_city']?.toString() ??
                     trip['destination_city']?.toString() ??
-                    'الإسكندرية';
+                    AppStrings.tr(context, ar: 'الإسكندرية', en: 'Alexandria');
                 final dateStr = _formatDateTime(context, trip['departure_time'] ?? booking['created_at']);
                 final seats = (booking['seats_booked'] as num?)?.toInt() ?? 1;
                 final driverName = driver['name']?.toString() ??
                     (AppStrings.isArabic(context) ? 'أحمد حسن' : 'Ahmed Hassan');
-                final car = driver['car_model']?.toString() ?? 'تويوتا كورولا';
+                final car = driver['car_model']?.toString() ??
+                    AppStrings.tr(context, ar: 'تويوتا كورولا', en: 'Toyota Corolla');
                 final status = booking['status']?.toString() ?? 'confirmed';
 
                 final rawPrice = booking['total_price'] ?? booking['total_price_minor'];

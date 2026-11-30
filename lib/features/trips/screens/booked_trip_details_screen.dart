@@ -67,7 +67,7 @@ class BookedTripDetailsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+          icon: Icon(AppStrings.backIcon(context), size: 20),
           onPressed: () {
             if (context.canPop()) {
               context.pop();
@@ -529,7 +529,7 @@ class BookedTripDetailsScreen extends ConsumerWidget {
                               ),
                             ),
                           ),
-                          const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: Color(0xFFD97706)),
+                          Icon(AppStrings.forwardChevron(context), size: 14, color: const Color(0xFFD97706)),
                         ],
                       ),
                     ),
@@ -559,7 +559,7 @@ class BookedTripDetailsScreen extends ConsumerWidget {
                               ),
                             ),
                           ),
-                          const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: Color(0xFFEF4444)),
+                          Icon(AppStrings.forwardChevron(context), size: 14, color: const Color(0xFFEF4444)),
                         ],
                       ),
                     ),
@@ -1040,7 +1040,7 @@ class BookedTripDetailsScreen extends ConsumerWidget {
                     if (await canLaunchUrl(uri)) await launchUrl(uri);
                   },
                   icon: const Icon(Icons.phone, size: 14),
-                  label: const Text('اتصال'),
+                  label: Text(AppStrings.tr(context, ar: 'اتصال', en: 'Call')),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF0F172A),
                     foregroundColor: Colors.white,

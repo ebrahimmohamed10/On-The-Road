@@ -18,18 +18,42 @@ class BookingConfirmationScreen extends ConsumerWidget {
     if (confirmationData?['bookingId'] == null ||
         confirmationData?['totalPrice'] == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Booking not confirmed')),
+        appBar: AppBar(
+          title: Text(
+            AppStrings.tr(
+              context,
+              ar: 'الحجز غير مؤكد',
+              en: 'Booking not confirmed',
+            ),
+          ),
+        ),
         body: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('No successful booking result was provided.'),
-              const SizedBox(height: 12),
-              FilledButton(
-                onPressed: () => context.go('/passenger/home'),
-                child: const Text('Return to trips'),
-              ),
-            ],
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  AppStrings.tr(
+                    context,
+                    ar: 'لم يتم توفير تفاصيل حجز صالحة.',
+                    en: 'No successful booking result was provided.',
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
+                FilledButton(
+                  onPressed: () => context.go('/passenger/home'),
+                  child: Text(
+                    AppStrings.tr(
+                      context,
+                      ar: 'العودة للرحلات',
+                      en: 'Return to trips',
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       );

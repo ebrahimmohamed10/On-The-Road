@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_strings.dart';
+import '../../../shared/widgets/app_state_widgets.dart';
 import '../../../shared/widgets/language_theme_actions.dart';
 import '../services/trip_service.dart';
 
@@ -145,7 +146,7 @@ class _RideResultsScreenState extends ConsumerState<RideResultsScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+          icon: Icon(AppStrings.backIcon(context), size: 20),
           onPressed: () {
             if (context.canPop()) {
               context.pop();
@@ -197,11 +198,39 @@ class _RideResultsScreenState extends ConsumerState<RideResultsScreen> {
           // قائمة الرحلات
           Expanded(
             child: _isLoading
-                ? const Center(
-                    child: CircularProgressIndicator(color: Color(0xFFF59E0B)),
+                ? AppLoadingState(
+                    message: AppStrings.tr(
+                      context,
+                      ar: 'جاري البحث عن الرحلات المتاحة...',
+                      en: 'Searching available rides...',
+                    ),
                   )
                 : _liveTrips.isEmpty
-                ? const Center(child: Text('No trips were found.'))
+                ? AppEmptyState(
+                    icon: Icons.directions_car_outlined,
+                    title: AppStrings.tr(
+                      context,
+                      ar: 'لم يتم العثور على رحلات',
+                      en: 'No trips were found',
+                    ),
+                    subtitle: AppStrings.tr(
+                      context,
+                      ar: 'جرّب تغيير التاريخ أو البحث بين مدن أخرى.',
+                      en: 'Try changing the date or searching another route.',
+                    ),
+                    actionLabel: AppStrings.tr(
+                      context,
+                      ar: 'تعديل البحث',
+                      en: 'Modify search',
+                    ),
+                    onAction: () {
+                      if (context.canPop()) {
+                        context.pop();
+                      } else {
+                        context.go('/passenger/search');
+                      }
+                    },
+                  )
                 : RefreshIndicator(
                     onRefresh: _fetchLiveTrips,
                     color: const Color(0xFFF59E0B),

@@ -421,9 +421,13 @@ void _onSaveAndContinue() {
     final dateParts = _dobController.text.split('/');
     if (!RegExp(r'^\d{14}$').hasMatch(nationalId) || dateParts.length != 3) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'أدخل الرقم القومي المكوّن من 14 رقمًا وتاريخ الميلاد.',
+            AppStrings.tr(
+              context,
+              ar: 'أدخل الرقم القومي المكوّن من 14 رقمًا وتاريخ الميلاد.',
+              en: 'Enter the 14-digit national ID and date of birth.',
+            ),
           ),
         ),
       );
@@ -448,9 +452,17 @@ void _onSaveAndContinue() {
       return;
     }
     if (dateOfBirth == null || !dateOfBirth.isBefore(DateTime.now())) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('تاريخ الميلاد غير صحيح.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppStrings.tr(
+              context,
+              ar: 'تاريخ الميلاد غير صحيح.',
+              en: 'Invalid date of birth.',
+            ),
+          ),
+        ),
+      );
       return;
     }
     if (dateOfBirth.year != idBirthDate.year ||
@@ -471,15 +483,29 @@ void _onSaveAndContinue() {
     }
     if (_cityController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('أدخل المحافظة أو المدينة.')),
+        SnackBar(
+          content: Text(
+            AppStrings.tr(
+              context,
+              ar: 'أدخل المحافظة أو المدينة.',
+              en: 'Enter your governorate or city.',
+            ),
+          ),
+        ),
       );
       return;
     }
     if (_idFrontPhoto == null &&
         !_savedDocumentPaths.containsKey('national_id_front')) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('صوّر الوجه الأمامي للبطاقة بالكاميرا أولًا.'),
+        SnackBar(
+          content: Text(
+            AppStrings.tr(
+              context,
+              ar: 'صوّر الوجه الأمامي للبطاقة بالكاميرا أولًا.',
+              en: 'Capture the front of your ID card first.',
+            ),
+          ),
         ),
       );
       return;
@@ -517,8 +543,14 @@ void _onSaveAndContinue() {
         dob == null ||
         _cityController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('راجع الرقم القومي وتاريخ الميلاد والمدينة.'),
+        SnackBar(
+          content: Text(
+            AppStrings.tr(
+              context,
+              ar: 'راجع الرقم القومي وتاريخ الميلاد والمدينة.',
+              en: 'Check your national ID, date of birth, and city.',
+            ),
+          ),
         ),
       );
       return;
@@ -527,8 +559,14 @@ final dobString = dob.toIso8601String().split('T').first;
     if (_savedDocumentPaths.isEmpty) {
       if (_idFrontPhoto == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('صوّر الوجه الأمامي للبطاقة بالكاميرا أولاً.'),
+          SnackBar(
+            content: Text(
+              AppStrings.tr(
+                context,
+                ar: 'صوّر الوجه الأمامي للبطاقة بالكاميرا أولاً.',
+                en: 'Capture the front of your ID card first.',
+              ),
+            ),
           ),
         );
         return;
@@ -578,8 +616,17 @@ final dobString = dob.toIso8601String().split('T').first;
       if (mounted) context.pop();
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('تعذر حفظ البيانات: $error')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              AppStrings.tr(
+                context,
+                ar: 'تعذر حفظ البيانات: $error',
+                en: 'Failed to save details: $error',
+              ),
+            ),
+          ),
+        );
       }
     }
   }
@@ -610,7 +657,15 @@ final dobString = dob.toIso8601String().split('T').first;
       if (mounted) {
         setState(() => _loadingSavedDetails = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('تعذر إرسال المستندات للمراجعة: $error')),
+          SnackBar(
+            content: Text(
+              AppStrings.tr(
+                context,
+                ar: 'تعذر إرسال المستندات للمراجعة: $error',
+                en: 'Failed to submit documents for review: $error',
+              ),
+            ),
+          ),
         );
       }
     }
@@ -700,11 +755,23 @@ final dobString = dob.toIso8601String().split('T').first;
       );
 
   Widget _savedDocumentPreview(BuildContext context) {
-    const documentTypes = <String, (String, bool)>{
-      'national_id_front': ('بطاقة الرقم القومي - الأمام', true),
-      'national_id_back': ('بطاقة الرقم القومي - الخلف', true),
-      'driver_license_front': ('رخصة القيادة - الأمام', false),
-      'driver_license_back': ('رخصة القيادة - الخلف', false),
+    final documentTypes = <String, (String, bool)>{
+      'national_id_front': (
+        AppStrings.tr(context, ar: 'بطاقة الرقم القومي - الأمام', en: 'National ID - Front'),
+        true,
+      ),
+      'national_id_back': (
+        AppStrings.tr(context, ar: 'بطاقة الرقم القومي - الخلف', en: 'National ID - Back'),
+        true,
+      ),
+      'driver_license_front': (
+        AppStrings.tr(context, ar: 'رخصة القيادة - الأمام', en: "Driver's License - Front"),
+        false,
+      ),
+      'driver_license_back': (
+        AppStrings.tr(context, ar: 'رخصة القيادة - الخلف', en: "Driver's License - Back"),
+        false,
+      ),
     };
     final previews = documentTypes.entries
         .where(
@@ -810,7 +877,7 @@ final dobString = dob.toIso8601String().split('T').first;
       child: Scaffold(
         appBar: AppBar(
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+            icon: Icon(AppStrings.backIcon(context), size: 20),
             onPressed: _handleBack,
           ),
           actions: const [
