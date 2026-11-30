@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/constants/egypt_locations.dart';
+import '../../../shared/widgets/app_state_widgets.dart';
+import '../../../shared/widgets/cascading_location_picker.dart';
 import '../../../shared/widgets/language_theme_actions.dart';
 import '../services/trip_service.dart';
 
@@ -20,7 +23,10 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
 
   Map<String, dynamic>? _originCity;
   Map<String, dynamic>? _destinationCity;
+  CascadingLocationSelection? _originSelection;
+  CascadingLocationSelection? _destinationSelection;
   final List<Map<String, dynamic>> _intermediateStops = [];
+  final List<CascadingLocationSelection?> _stopSelections = [];
 
   DateTime _departureDate = DateTime.now().add(const Duration(hours: 3));
   TimeOfDay _departureTime = TimeOfDay.fromDateTime(
@@ -58,6 +64,8 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
       if (!mounted) return;
       setState(() {
         _cities = cities;
+        _originSelection = EgyptLocations.defaultForCityName('Cairo');
+        _destinationSelection = EgyptLocations.defaultForCityName('Alexandria');
         _originCity = _findCity(cities, 'القاهرة', 'Cairo') ??
             (cities.isNotEmpty ? cities.first : null);
         _destinationCity = _findCity(cities, 'الإسكندرية', 'Alexandria') ??
@@ -191,6 +199,21 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
 
     setState(() => _isPublishing = true);
 
+    final customNotes = _notesController.text.trim();
+    final routeDetailParts = <String>[
+      if (_originSelection != null) _originSelection!.fullPath(context),
+      for (final s in _stopSelections)
+        if (s != null) s.fullPath(context),
+      if (_destinationSelection != null) _destinationSelection!.fullPath(context),
+    ];
+    final routeSummary = routeDetailParts.isNotEmpty
+        ? '[${routeDetailParts.join(' ➔ ')}]'
+        : '';
+    final combinedNotes = [
+      if (routeSummary.isNotEmpty) routeSummary,
+      if (customNotes.isNotEmpty) customNotes,
+    ].join('\n');
+
     try {
       await ref.read(tripServiceProvider).createAndPublishTrip(
             vehicleId: _selectedVehicleId,
@@ -199,9 +222,7 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
             arrivalTime: arrivalTime,
             totalSeats: _totalSeats,
             legPrices: legPrices,
-            notes: _notesController.text.trim().isEmpty
-                ? null
-                : _notesController.text.trim(),
+            notes: combinedNotes.isEmpty ? null : combinedNotes,
           );
 
       ref.invalidate(driverTripsProvider);
@@ -262,7 +283,7 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
         ],
       ),
       body: _loadingCities
-          ? const Center(child: CircularProgressIndicator())
+          ? const AppLoadingState()
           : Form(
               key: _formKey,
               child: SingleChildScrollView(
@@ -282,10 +303,12 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
                           _buildCityPickerField(
                             label: AppStrings.fromCity(context),
                             selectedCity: _originCity,
+                            selection: _originSelection,
                             icon: Icons.trip_origin_rounded,
                             iconColor: const Color(0xFF10B981),
-                            onSelected: (city) {
+                            onSelectionChanged: (sel, city) {
                               setState(() {
+                                _originSelection = sel;
                                 _originCity = city;
                                 _recalculatePriceFields();
                               });
@@ -304,10 +327,14 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
                                     child: _buildCityPickerField(
                                       label: '${AppStrings.tr(context, ar: "محطة توقف", en: "Stop")} ${i + 1}',
                                       selectedCity: _intermediateStops[i],
+                                      selection: i < _stopSelections.length ? _stopSelections[i] : null,
                                       icon: Icons.add_location_alt_outlined,
                                       iconColor: const Color(0xFFF59E0B),
-                                      onSelected: (city) {
+                                      onSelectionChanged: (sel, city) {
                                         setState(() {
+                                          if (i < _stopSelections.length) {
+                                            _stopSelections[i] = sel;
+                                          }
                                           _intermediateStops[i] = city;
                                           _recalculatePriceFields();
                                         });
@@ -319,6 +346,9 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
                                     onPressed: () {
                                       setState(() {
                                         _intermediateStops.removeAt(i);
+                                        if (i < _stopSelections.length) {
+                                          _stopSelections.removeAt(i);
+                                        }
                                         _recalculatePriceFields();
                                       });
                                     },
@@ -338,6 +368,11 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
                                 if (remaining.isNotEmpty) {
                                   setState(() {
                                     _intermediateStops.add(remaining.first);
+                                    _stopSelections.add(
+                                      EgyptLocations.defaultForCityName(
+                                        remaining.first['name_ar']?.toString() ?? '',
+                                      ),
+                                    );
                                     _recalculatePriceFields();
                                   });
                                 }
@@ -358,10 +393,12 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
                           _buildCityPickerField(
                             label: AppStrings.toCity(context),
                             selectedCity: _destinationCity,
+                            selection: _destinationSelection,
                             icon: Icons.location_on_rounded,
                             iconColor: const Color(0xFFEF4444),
-                            onSelected: (city) {
+                            onSelectionChanged: (sel, city) {
                               setState(() {
+                                _destinationSelection = sel;
                                 _destinationCity = city;
                                 _recalculatePriceFields();
                               });
@@ -597,12 +634,31 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
   Widget _buildCityPickerField({
     required String label,
     required Map<String, dynamic>? selectedCity,
+    required CascadingLocationSelection? selection,
     required IconData icon,
     required Color iconColor,
-    required ValueChanged<Map<String, dynamic>> onSelected,
+    required void Function(CascadingLocationSelection, Map<String, dynamic>)
+        onSelectionChanged,
   }) {
+    final mainText = selection != null
+        ? selection.shortLabel(context)
+        : _cityLabel(selectedCity);
+    final subText = selection?.breadcrumbSubtitle(context);
+
     return InkWell(
-      onTap: () => _showCityPicker(label, onSelected),
+      onTap: () async {
+        final picked = await showCascadingLocationPicker(
+          context: context,
+          title: label,
+          initialSelection: selection,
+        );
+        if (picked == null) return;
+        final resolvedCity =
+            EgyptLocations.resolveServerCity(_cities, picked) ?? selectedCity;
+        if (resolvedCity != null) {
+          onSelectionChanged(picked, resolvedCity);
+        }
+      },
       borderRadius: BorderRadius.circular(12),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
@@ -623,56 +679,23 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
                     style: TextStyle(fontSize: 10, color: Theme.of(context).hintColor),
                   ),
                   Text(
-                    _cityLabel(selectedCity),
+                    mainText,
                     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                    overflow: TextOverflow.ellipsis,
                   ),
+                  if (subText != null && subText.isNotEmpty)
+                    Text(
+                      subText,
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: Theme.of(context).hintColor,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                 ],
               ),
             ),
             const Icon(Icons.keyboard_arrow_down_rounded, size: 20),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _showCityPicker(
-    String title,
-    ValueChanged<Map<String, dynamic>> onSelected,
-  ) {
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(
-                title,
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-              ),
-            ),
-            const Divider(height: 1),
-            Flexible(
-              child: ListView.builder(
-                shrinkWrap: true,
-                itemCount: _cities.length,
-                itemBuilder: (ctx, index) {
-                  final city = _cities[index];
-                  return ListTile(
-                    title: Text(_cityLabel(city)),
-                    onTap: () {
-                      onSelected(city);
-                      Navigator.pop(ctx);
-                    },
-                  );
-                },
-              ),
-            ),
           ],
         ),
       ),

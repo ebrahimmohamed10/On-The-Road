@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_strings.dart';
+import '../../../core/constants/egypt_locations.dart';
+import '../../../shared/widgets/cascading_location_picker.dart';
 import '../../../shared/widgets/language_theme_actions.dart';
 import '../services/trip_service.dart';
 
@@ -19,6 +21,8 @@ class _SearchTripsScreenState extends ConsumerState<SearchTripsScreen> {
   List<Map<String, dynamic>> _cities = [];
   Map<String, dynamic>? _fromCity;
   Map<String, dynamic>? _toCity;
+  CascadingLocationSelection? _fromSelection;
+  CascadingLocationSelection? _toSelection;
   bool _loadingCities = true;
   String? _cityLoadError;
 
@@ -34,6 +38,8 @@ class _SearchTripsScreenState extends ConsumerState<SearchTripsScreen> {
       if (!mounted) return;
       setState(() {
         _cities = cities;
+        _fromSelection = EgyptLocations.defaultForCityName('Cairo');
+        _toSelection = EgyptLocations.defaultForCityName('Alexandria');
         _fromCity =
             _findCityByLabel(cities, 'القاهرة', 'Cairo') ??
             (cities.isNotEmpty ? cities.first : null);
@@ -133,12 +139,19 @@ class _SearchTripsScreenState extends ConsumerState<SearchTripsScreen> {
                   children: [
                     // محطة الانطلاق (من)
                     InkWell(
-                      onTap: () {
-                        _showCityPicker(
+                      onTap: () async {
+                        final picked = await showCascadingLocationPicker(
+                          context: context,
                           title: AppStrings.fromCity(context),
-                          onSelected: (city) =>
-                              setState(() => _fromCity = city),
+                          initialSelection: _fromSelection,
                         );
+                        if (picked == null) return;
+                        setState(() {
+                          _fromSelection = picked;
+                          _fromCity =
+                              EgyptLocations.resolveServerCity(_cities, picked) ??
+                              _fromCity;
+                        });
                       },
                       borderRadius: BorderRadius.circular(12),
                       child: Container(
@@ -174,10 +187,21 @@ class _SearchTripsScreenState extends ConsumerState<SearchTripsScreen> {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    _cityLabel(_fromCity, context),
+                                    _fromSelection?.shortLabel(context) ??
+                                        _cityLabel(_fromCity, context),
                                     style: theme.textTheme.titleMedium
                                         ?.copyWith(fontWeight: FontWeight.bold),
+                                    overflow: TextOverflow.ellipsis,
                                   ),
+                                  if (_fromSelection != null)
+                                    Text(
+                                      _fromSelection!.breadcrumbSubtitle(context),
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: theme.hintColor,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                 ],
                               ),
                             ),
@@ -194,11 +218,19 @@ class _SearchTripsScreenState extends ConsumerState<SearchTripsScreen> {
 
                     // محطة الوصول (إلى)
                     InkWell(
-                      onTap: () {
-                        _showCityPicker(
+                      onTap: () async {
+                        final picked = await showCascadingLocationPicker(
+                          context: context,
                           title: AppStrings.toCity(context),
-                          onSelected: (city) => setState(() => _toCity = city),
+                          initialSelection: _toSelection,
                         );
+                        if (picked == null) return;
+                        setState(() {
+                          _toSelection = picked;
+                          _toCity =
+                              EgyptLocations.resolveServerCity(_cities, picked) ??
+                              _toCity;
+                        });
                       },
                       borderRadius: BorderRadius.circular(12),
                       child: Container(
@@ -234,10 +266,21 @@ class _SearchTripsScreenState extends ConsumerState<SearchTripsScreen> {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    _cityLabel(_toCity, context),
+                                    _toSelection?.shortLabel(context) ??
+                                        _cityLabel(_toCity, context),
                                     style: theme.textTheme.titleMedium
                                         ?.copyWith(fontWeight: FontWeight.bold),
+                                    overflow: TextOverflow.ellipsis,
                                   ),
+                                  if (_toSelection != null)
+                                    Text(
+                                      _toSelection!.breadcrumbSubtitle(context),
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: theme.hintColor,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                 ],
                               ),
                             ),
@@ -392,8 +435,10 @@ class _SearchTripsScreenState extends ConsumerState<SearchTripsScreen> {
                               context.push(
                                 '/passenger/results',
                                 extra: {
-                                  'from': _cityLabel(_fromCity, context),
-                                  'to': _cityLabel(_toCity, context),
+                                  'from': _fromSelection?.fullPath(context) ??
+                                      _cityLabel(_fromCity, context),
+                                  'to': _toSelection?.fullPath(context) ??
+                                      _cityLabel(_toCity, context),
                                   'fromCityId': _fromCity!['id'],
                                   'toCityId': _toCity!['id'],
                                   'date': _selectedDate,
@@ -421,54 +466,6 @@ class _SearchTripsScreenState extends ConsumerState<SearchTripsScreen> {
           ),
         ),
       ),
-    );
-  }
-
-  void _showCityPicker({
-    required String title,
-    required ValueChanged<Map<String, dynamic>> onSelected,
-  }) {
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) {
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                  ),
-                ),
-              ),
-              const Divider(height: 1),
-              Flexible(
-                child: ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: _cities.length,
-                  itemBuilder: (context, index) {
-                    final city = _cities[index];
-                    return ListTile(
-                      title: Text(_cityLabel(city, context)),
-                      onTap: () {
-                        onSelected(city);
-                        Navigator.pop(context);
-                      },
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        );
-      },
     );
   }
 }
