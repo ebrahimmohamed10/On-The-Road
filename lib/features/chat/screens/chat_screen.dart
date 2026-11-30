@@ -24,6 +24,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   RealtimeChannel? _realtimeChannel;
+  Timer? _syncTimer;
 
   List<Map<String, dynamic>> _messages = [];
   bool _isLoading = true;
@@ -35,13 +36,33 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     super.initState();
     _loadMessages();
     _subscribeRealtime();
+    _syncTimer = Timer.periodic(const Duration(seconds: 2), (_) {
+      _silentSyncMessages();
+    });
+  }
+
+  Future<void> _silentSyncMessages() async {
+    if (!mounted || _isSending) return;
+    try {
+      final msgs = await ref.read(chatServiceProvider).getMessages(widget.bookingId);
+      if (!mounted) return;
+      if (msgs.length != _messages.length) {
+        setState(() {
+          _messages = msgs;
+        });
+        _scrollToBottom();
+      }
+    } catch (_) {}
   }
 
   @override
   void dispose() {
+    _syncTimer?.cancel();
     _messageController.dispose();
     _scrollController.dispose();
-    _realtimeChannel?.unsubscribe();
+    if (_realtimeChannel != null) {
+      Supabase.instance.client.removeChannel(_realtimeChannel!);
+    }
     super.dispose();
   }
 

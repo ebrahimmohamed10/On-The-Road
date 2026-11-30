@@ -6,8 +6,31 @@ final chatServiceProvider = Provider<ChatService>((ref) {
   return ChatService(Supabase.instance.client);
 });
 
+typedef ChatRow = Map<String, dynamic>;
+
 final conversationsProvider =
-    FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
+    FutureProvider.autoDispose<List<ChatRow>>((ref) async {
+  final client = Supabase.instance.client;
+  final userId = client.auth.currentUser?.id;
+  if (userId != null) {
+    final channel = client
+        .channel('conversations_$userId')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'messages',
+          callback: (_) => ref.invalidateSelf(),
+        )
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'bookings',
+          callback: (_) => ref.invalidateSelf(),
+        )
+        .subscribe();
+    ref.onDispose(() => client.removeChannel(channel));
+  }
+
   return ref.watch(chatServiceProvider).getConversations();
 });
 
@@ -205,30 +228,29 @@ class ChatService {
     }
   }
 
-  /// Realtime subscription for incoming messages in a booking thread.
+/// Realtime subscription for incoming messages in a booking thread.
   RealtimeChannel subscribeToMessages({
     required String bookingId,
     required void Function(Map<String, dynamic> message) onNewMessage,
   }) {
-    final channelName = 'messages_$bookingId';
+    final channelName = 'messages_${bookingId}_${DateTime.now().millisecondsSinceEpoch}';
     final channel = _client.channel(channelName);
 
     channel.onPostgresChanges(
       event: PostgresChangeEvent.insert,
       schema: 'public',
       table: 'messages',
-      filter: PostgresChangeFilter(
-        type: PostgresChangeFilterType.eq,
-        column: 'booking_id',
-        value: bookingId,
-      ),
       callback: (payload) {
         final newRecord = payload.newRecord;
-        if (newRecord.isNotEmpty) {
+        if (newRecord.isNotEmpty &&
+            newRecord['booking_id']?.toString() == bookingId) {
           onNewMessage(newRecord);
         }
       },
-    ).subscribe();
+    ).subscribe((status, [error]) {
+      // ignore: avoid_print
+      print('CHAT REALTIME [$bookingId]: $status ${error ?? ''}');
+    });
 
     return channel;
   }

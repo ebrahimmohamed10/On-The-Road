@@ -180,22 +180,27 @@ class _DriverHomeScreenState extends ConsumerState<DriverHomeScreen>
               ),
             ),
             const SizedBox(width: 8),
-            Text(AppStrings.driverDashboard(context)),
+            Flexible(
+              child: Text(
+                AppStrings.driverDashboard(context),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
           ],
         ),
         actions: [
           const NotificationBellButton(),
-          TextButton.icon(
+          IconButton(
             onPressed: () => context.go('/passenger/home'),
-            icon: const Icon(Icons.swap_horiz_rounded, size: 18),
-            label: Text(
-              AppStrings.tr(context, ar: 'وضع الراكب', en: 'Passenger Mode'),
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+            tooltip: AppStrings.tr(context, ar: 'وضع الراكب', en: 'Passenger Mode'),
+            icon: const Icon(
+              Icons.swap_horiz_rounded,
+              color: Color(0xFFF59E0B),
+              size: 22,
             ),
-            style: TextButton.styleFrom(foregroundColor: const Color(0xFFF59E0B)),
           ),
           const Padding(
-            padding: EdgeInsetsDirectional.only(end: 12),
+            padding: EdgeInsetsDirectional.only(end: 8),
             child: LanguageThemeActions(showThemeToggle: false),
           ),
         ],
@@ -400,8 +405,15 @@ class _DriverHomeScreenState extends ConsumerState<DriverHomeScreen>
     bool isDark,
   ) {
     final tripId = trip['id']?.toString() ?? '';
-    final origin = trip['origin_city']?.toString() ?? '';
-    final dest = trip['destination_city']?.toString() ?? '';
+    final segments = ((trip['segments'] as List?) ?? const [])
+        .map((e) => Map<String, dynamic>.from(e as Map))
+        .toList();
+    final origin = (trip['origin_city']?.toString().isNotEmpty == true)
+        ? trip['origin_city'].toString()
+        : (segments.isNotEmpty ? (segments.first['origin_city']?.toString() ?? '') : '');
+    final dest = (trip['destination_city']?.toString().isNotEmpty == true)
+        ? trip['destination_city'].toString()
+        : (segments.isNotEmpty ? (segments.last['destination_city']?.toString() ?? '') : '');
     final departureStr = _formatDateTime(context, trip['departure_time']);
     final status = trip['status']?.toString() ?? 'published';
     final totalSeats = (trip['total_seats'] as num?)?.toInt() ?? 4;
@@ -525,6 +537,7 @@ class _DriverHomeScreenState extends ConsumerState<DriverHomeScreen>
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF10B981),
                       foregroundColor: Colors.white,
+                      minimumSize: const Size(0, 40),
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     ),
@@ -537,6 +550,7 @@ class _DriverHomeScreenState extends ConsumerState<DriverHomeScreen>
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF0F172A),
                       foregroundColor: Colors.white,
+                      minimumSize: const Size(0, 40),
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     ),

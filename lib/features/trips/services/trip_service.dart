@@ -20,25 +20,87 @@ final availableTripsProvider =
       );
     });
 
+typedef TripRow = Map<String, dynamic>;
+
 final myBookingsProvider =
-    FutureProvider.family<List<Map<String, dynamic>>, bool>((
+    FutureProvider.family<List<TripRow>, bool>((
       ref,
       past,
     ) async {
+      final client = Supabase.instance.client;
+      final userId = client.auth.currentUser?.id;
+      if (userId != null) {
+        final channel = client
+            .channel('my_bookings_${userId}_$past')
+            .onPostgresChanges(
+              event: PostgresChangeEvent.all,
+              schema: 'public',
+              table: 'bookings',
+              filter: PostgresChangeFilter(
+                type: PostgresChangeFilterType.eq,
+                column: 'passenger_id',
+                value: userId,
+              ),
+              callback: (_) => ref.invalidateSelf(),
+            )
+            .subscribe();
+        ref.onDispose(() => client.removeChannel(channel));
+      }
+
       final service = ref.watch(tripServiceProvider);
       return service.getMyBookings(past: past);
     });
 
 final driverTripsProvider =
-    FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
+    FutureProvider.autoDispose<List<TripRow>>((ref) async {
+  final client = Supabase.instance.client;
+  final userId = client.auth.currentUser?.id;
+  if (userId != null) {
+    final channel = client
+        .channel('driver_trips_$userId')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'trips',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'driver_id',
+            value: userId,
+          ),
+          callback: (_) => ref.invalidateSelf(),
+        )
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'bookings',
+          callback: (_) => ref.invalidateSelf(),
+        )
+        .subscribe();
+    ref.onDispose(() => client.removeChannel(channel));
+  }
+
   return ref.watch(tripServiceProvider).getDriverTrips();
 });
 
 final driverPendingBookingsProvider =
-    FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
+    FutureProvider.autoDispose<List<TripRow>>((ref) async {
+  final client = Supabase.instance.client;
+  final userId = client.auth.currentUser?.id;
+  if (userId != null) {
+    final channel = client
+        .channel('driver_pending_$userId')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'bookings',
+          callback: (_) => ref.invalidateSelf(),
+        )
+        .subscribe();
+    ref.onDispose(() => client.removeChannel(channel));
+  }
+
   return ref.watch(tripServiceProvider).getDriverPendingBookings();
 });
-
 class TripService {
   final SupabaseClient _client;
   TripService(this._client);
@@ -220,6 +282,15 @@ class TripService {
           final driver = trip['driver'];
           final vehicle = trip['vehicle'];
           if (driver is Map && vehicle is Map) {
+            final make = vehicle['make']?.toString().trim() ?? '';
+            final model = vehicle['model']?.toString().trim() ?? '';
+            final fullCar = '$make $model'.trim();
+            if (fullCar.isNotEmpty) {
+              driver['car_model'] = fullCar;
+            }
+            if (vehicle['color'] != null) {
+              driver['car_color'] = vehicle['color'];
+            }
             driver['car_plate'] = vehicle['plate'];
           }
         }
@@ -232,13 +303,20 @@ class TripService {
   }
 
   /// Cancels an existing booking owned by the caller.
-  Future<void> cancelBooking(String bookingId) async {
+/// Cancels an existing booking owned by the caller.
+  Future<void> cancelBooking(String bookingId, {String? reason}) async {
     final user = currentUser;
     if (user == null) throw const BookingAuthException();
 
     await _client
         .from('bookings')
-        .update({'status': 'cancelled'})
+        .update({
+          'status': 'cancelled',
+          'cancelled_at': DateTime.now().toUtc().toIso8601String(),
+          'cancellation_reason': (reason != null && reason.trim().isNotEmpty)
+              ? reason.trim()
+              : 'Cancelled by passenger',
+        })
         .eq('id', bookingId)
         .eq('passenger_id', user.id);
   }
