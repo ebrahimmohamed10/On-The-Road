@@ -46,13 +46,17 @@ class ChatService {
 
   User? get currentUser => _client.auth.currentUser;
 
-  /// Fetches all active conversations for the current authenticated user.
+  /// Fetches all active conversations for the current authenticated user
+  /// (as either a passenger or a driver).
   Future<List<Map<String, dynamic>>> getConversations() async {
     final user = currentUser;
     if (user == null) return const [];
 
+    final List<Map<String, dynamic>> conversations = [];
+    final Set<String> existingBookingIds = {};
+
+    // 1. Fetch from public.conversations (if available)
     try {
-      // 1. Fetch from public.conversations
       final convRows = await _client
           .from('conversations')
           .select('''
@@ -66,21 +70,23 @@ class ChatService {
             booking:bookings(id, status, pickup_city, dropoff_city, created_at),
             trip:trips(id, origin_city, destination_city, departure_time),
             rider:profiles!rider_id(id, name, avatar_url, phone),
-            driver:profiles!driver_id(id, name, avatar_url, phone, car_model)
+            driver:profiles!driver_id(id, name, avatar_url, phone)
           ''')
           .or('rider_id.eq.${user.id},driver_id.eq.${user.id}')
           .order('updated_at', ascending: false);
 
-      final List<Map<String, dynamic>> conversations =
-          List<Map<String, dynamic>>.from(convRows);
+      for (final row in convRows) {
+        conversations.add(Map<String, dynamic>.from(row));
+        final bId = row['booking_id']?.toString();
+        if (bId != null) existingBookingIds.add(bId);
+      }
+    } catch (_) {
+      // Fall back to bookings queries below
+    }
 
-      // 2. Also fetch confirmed bookings to guarantee any booking without a conversation row is represented
-      final existingBookingIds = conversations
-          .map((c) => c['booking_id']?.toString())
-          .whereType<String>()
-          .toSet();
-
-      final bookingRows = await _client
+    // 2. Fetch bookings where user is the PASSENGER
+    try {
+      final passengerBookings = await _client
           .from('bookings')
           .select('''
             id,
@@ -90,15 +96,15 @@ class ChatService {
             pickup_city,
             dropoff_city,
             created_at,
-            trip:trips(id, origin_city, destination_city, departure_time, driver_id, driver:profiles!driver_id(id, name, avatar_url, phone, car_model))
+            trip:trips(id, origin_city, destination_city, departure_time, driver_id, driver:profiles!driver_id(id, name, avatar_url, phone))
           ''')
           .eq('passenger_id', user.id)
           .inFilter('status', ['confirmed', 'completed', 'pending'])
           .order('created_at', ascending: false);
 
-      for (final b in bookingRows) {
+      for (final b in passengerBookings) {
         final bId = b['id']?.toString();
-        if (bId != null && !existingBookingIds.contains(bId)) {
+        if (bId != null && existingBookingIds.add(bId)) {
           final trip = b['trip'] as Map<String, dynamic>? ?? {};
           final driver = trip['driver'] as Map<String, dynamic>? ?? {};
           conversations.add({
@@ -129,11 +135,67 @@ class ChatService {
           });
         }
       }
+    } catch (_) {}
 
-      // 3. Attach latest message for each conversation
-      for (final conv in conversations) {
-        final bookingId = conv['booking_id']?.toString();
-        if (bookingId != null) {
+    // 3. Fetch bookings where user is the DRIVER
+    try {
+      final driverBookings = await _client
+          .from('bookings')
+          .select('''
+            id,
+            trip_id,
+            passenger_id,
+            status,
+            pickup_city,
+            dropoff_city,
+            created_at,
+            passenger:profiles!passenger_id(id, name, avatar_url, phone),
+            trip:trips!inner(id, origin_city, destination_city, departure_time, driver_id)
+          ''')
+          .eq('trip.driver_id', user.id)
+          .inFilter('status', ['confirmed', 'completed', 'pending'])
+          .order('created_at', ascending: false);
+
+      for (final b in driverBookings) {
+        final bId = b['id']?.toString();
+        if (bId != null && existingBookingIds.add(bId)) {
+          final trip = b['trip'] as Map<String, dynamic>? ?? {};
+          final passenger = b['passenger'] as Map<String, dynamic>? ?? {};
+          conversations.add({
+            'id': bId,
+            'booking_id': bId,
+            'trip_id': b['trip_id'],
+            'rider_id': b['passenger_id'],
+            'driver_id': user.id,
+            'created_at': b['created_at'],
+            'updated_at': b['created_at'],
+            'booking': {
+              'id': bId,
+              'status': b['status'],
+              'pickup_city': b['pickup_city'],
+              'dropoff_city': b['dropoff_city'],
+            },
+            'trip': {
+              'id': b['trip_id'],
+              'origin_city': trip['origin_city'],
+              'destination_city': trip['destination_city'],
+              'departure_time': trip['departure_time'],
+            },
+            'driver': {
+              'id': user.id,
+              'name': user.userMetadata?['name'] ?? 'أنا',
+            },
+            'rider': passenger,
+          });
+        }
+      }
+    } catch (_) {}
+
+    // 4. Attach latest message for each conversation
+    for (final conv in conversations) {
+      final bookingId = conv['booking_id']?.toString();
+      if (bookingId != null) {
+        try {
           final lastMsg = await _client
               .from('messages')
               .select('id, content, sender_id, created_at')
@@ -143,15 +205,20 @@ class ChatService {
               .maybeSingle();
           if (lastMsg != null) {
             conv['last_message'] = lastMsg;
+            conv['updated_at'] = lastMsg['created_at'] ?? conv['updated_at'];
           }
-        }
+        } catch (_) {}
       }
-
-      return conversations;
-    } catch (e) {
-      // In case of network error or RLS during guest mode
-      return const [];
     }
+
+    // 5. Sort by latest activity (like Messenger)
+    conversations.sort((a, b) {
+      final aTime = (a['updated_at'] ?? a['created_at'] ?? '').toString();
+      final bTime = (b['updated_at'] ?? b['created_at'] ?? '').toString();
+      return bTime.compareTo(aTime);
+    });
+
+    return conversations;
   }
 
   /// Fetches message history for a specific booking.
