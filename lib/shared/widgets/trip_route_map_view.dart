@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -8,15 +10,109 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/constants/egypt_locations.dart';
 
+class _OsrmRouteResult {
+  final List<LatLng> points;
+  final double distanceMeters;
+  final double durationSeconds;
+
+  const _OsrmRouteResult({
+    required this.points,
+    required this.distanceMeters,
+    required this.durationSeconds,
+  });
+}
+
+/// Fetches and caches driving routes from the public OSRM demo server.
+/// Falls back to `null` silently on any network/timeout/parsing failure.
+class _OsrmRouteService {
+  static final Map<String, _OsrmRouteResult> _cache = {};
+
+  static String _cacheKey(List<LatLng> waypoints) {
+    return waypoints
+        .map((p) => '${p.longitude.toStringAsFixed(4)},${p.latitude.toStringAsFixed(4)}')
+        .join(';');
+  }
+
+  static Future<_OsrmRouteResult?> fetchRoute(List<LatLng> waypoints) async {
+    if (waypoints.length < 2) return null;
+
+    final key = _cacheKey(waypoints);
+    final cached = _cache[key];
+    if (cached != null) return cached;
+
+    final coords = waypoints
+        .map((p) => '${p.longitude},${p.latitude}')
+        .join(';');
+    final uri = Uri.parse(
+      'https://router.project-osrm.org/route/v1/driving/$coords'
+      '?overview=full&geometries=geojson',
+    );
+
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 6);
+    try {
+      final request = await client
+          .getUrl(uri)
+          .timeout(const Duration(seconds: 6));
+      request.headers.set(HttpHeaders.acceptHeader, 'application/json');
+      final response = await request
+          .close()
+          .timeout(const Duration(seconds: 6));
+
+      if (response.statusCode != 200) return null;
+
+      final body = await response
+          .transform(utf8.decoder)
+          .join()
+          .timeout(const Duration(seconds: 6));
+      final data = jsonDecode(body);
+      if (data is! Map<String, dynamic>) return null;
+      if (data['code'] != 'Ok') return null;
+
+      final routes = data['routes'];
+      if (routes is! List || routes.isEmpty) return null;
+
+      final route = routes.first as Map<String, dynamic>;
+      final geometry = route['geometry'] as Map<String, dynamic>?;
+      final rawCoords = geometry?['coordinates'];
+      if (rawCoords is! List || rawCoords.length < 2) return null;
+
+      final points = <LatLng>[];
+      for (final item in rawCoords) {
+        if (item is List && item.length >= 2) {
+          final lng = (item[0] as num).toDouble();
+          final lat = (item[1] as num).toDouble();
+          points.add(LatLng(lat, lng));
+        }
+      }
+      if (points.length < 2) return null;
+
+      final result = _OsrmRouteResult(
+        points: points,
+        distanceMeters: (route['distance'] as num?)?.toDouble() ?? 0,
+        durationSeconds: (route['duration'] as num?)?.toDouble() ?? 0,
+      );
+      _cache[key] = result;
+      return result;
+    } catch (_) {
+      return null;
+    } finally {
+      client.close(force: true);
+    }
+  }
+}
+
 /// A polished, RTL-aware map widget showing a trip route between cities.
 ///
-/// Improvements over the old widget:
+/// Improvements:
 /// - **A** Resolves coordinates from [EgyptLocations] data first (covers all
 ///   governorates + centers), then falls back to a small legacy lookup.
 /// - **B** Named badges on the origin (green) and destination (red) markers.
 /// - **C** Auto-fits the camera to show the full route with padding (fit-bounds).
 /// - **D** Loading overlay while OSM tiles are loading; graceful empty state.
 /// - **E** RTL-aware route label (arrow mirrors) and [Positioned.directional].
+/// - **F** Real driving road polyline + distance/duration via OSRM with caching
+///   and silent straight-line fallback.
 /// - **G** Copy-route button (copies the full route text to clipboard).
 class TripRouteMapView extends StatefulWidget {
   final String originCity;
@@ -51,6 +147,80 @@ class TripRouteMapView extends StatefulWidget {
 class _TripRouteMapViewState extends State<TripRouteMapView> {
   final MapController _mapController = MapController();
   bool _tilesLoading = true;
+  bool _mapReady = false;
+  bool _routeLoading = false;
+  _OsrmRouteResult? _osrmRoute;
+  int _routeRequestId = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadOsrmRoute();
+  }
+
+  @override
+  void didUpdateWidget(covariant TripRouteMapView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.originCity != widget.originCity ||
+        oldWidget.destinationCity != widget.destinationCity ||
+        oldWidget.originSelection != widget.originSelection ||
+        oldWidget.destinationSelection != widget.destinationSelection ||
+        !_listEquals(oldWidget.waypoints, widget.waypoints)) {
+      _osrmRoute = null;
+      _loadOsrmRoute();
+    }
+  }
+
+  static bool _listEquals(List<String>? a, List<String>? b) {
+    if (identical(a, b)) return true;
+    if (a == null || b == null || a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+
+  List<LatLng> _buildBaseWaypoints() {
+    final originLatLng = _resolve(
+      widget.originCity,
+      widget.originSelection,
+      const LatLng(30.0444, 31.2357),
+    );
+    final destLatLng = _resolve(
+      widget.destinationCity,
+      widget.destinationSelection,
+      const LatLng(31.2001, 29.9187),
+    );
+
+    final points = <LatLng>[originLatLng];
+    if (widget.waypoints != null) {
+      for (final w in widget.waypoints!) {
+        points.add(_resolve(w, null));
+      }
+    }
+    points.add(destLatLng);
+    return points;
+  }
+
+  Future<void> _loadOsrmRoute() async {
+    final requestId = ++_routeRequestId;
+    final basePoints = _buildBaseWaypoints();
+
+    if (mounted) setState(() => _routeLoading = true);
+    final result = await _OsrmRouteService.fetchRoute(basePoints);
+
+    if (!mounted || requestId != _routeRequestId) return;
+
+    setState(() {
+      _routeLoading = false;
+      _osrmRoute = result;
+    });
+
+    if (result != null && _mapReady) {
+      final (center, zoom) = _fitBounds(result.points);
+      _mapController.move(center, zoom);
+    }
+  }
 
   // ── Coordinate resolution ─────────────────────────────────────────────────
 
@@ -153,6 +323,32 @@ class _TripRouteMapViewState extends State<TripRouteMapView> {
     return (LatLng(centerLat, centerLng), zoom);
   }
 
+  // ── Formatting helpers ────────────────────────────────────────────────────
+
+  static String _formatRouteStats(
+    BuildContext context,
+    _OsrmRouteResult route,
+  ) {
+    final km = (route.distanceMeters / 1000).round();
+    final totalMinutes = (route.durationSeconds / 60).round();
+    final hours = totalMinutes ~/ 60;
+    final minutes = totalMinutes % 60;
+
+    final isAr = AppStrings.isArabic(context);
+    final distText = isAr ? '$km كم' : '$km km';
+
+    String durText;
+    if (hours > 0 && minutes > 0) {
+      durText = isAr ? '$hours س $minutes د' : '${hours}h ${minutes}m';
+    } else if (hours > 0) {
+      durText = isAr ? '$hours س' : '${hours}h';
+    } else {
+      durText = isAr ? '$minutes د' : '${minutes}m';
+    }
+
+    return '$distText • $durText';
+  }
+
   // ── Google Maps launch ────────────────────────────────────────────────────
 
   Future<void> _openGoogleMaps(BuildContext context) async {
@@ -223,24 +419,11 @@ class _TripRouteMapViewState extends State<TripRouteMapView> {
     final theme = Theme.of(context);
     final isRtl = Directionality.of(context) == TextDirection.rtl;
 
-    final originLatLng = _resolve(
-      widget.originCity,
-      widget.originSelection,
-      const LatLng(30.0444, 31.2357),
-    );
-    final destLatLng = _resolve(
-      widget.destinationCity,
-      widget.destinationSelection,
-      const LatLng(31.2001, 29.9187),
-    );
-
-    final routePoints = <LatLng>[originLatLng];
-    if (widget.waypoints != null) {
-      for (final w in widget.waypoints!) {
-        routePoints.add(_resolve(w, null));
-      }
-    }
-    routePoints.add(destLatLng);
+    final baseWaypoints = _buildBaseWaypoints();
+    final originLatLng = baseWaypoints.first;
+    final destLatLng = baseWaypoints.last;
+    final routePoints = _osrmRoute?.points ?? baseWaypoints;
+    final isRoadRoute = _osrmRoute != null;
 
     final (initialCenter, initialZoom) = _fitBounds(routePoints);
 
@@ -284,8 +467,16 @@ class _TripRouteMapViewState extends State<TripRouteMapView> {
                       flags: InteractiveFlag.pinchZoom | InteractiveFlag.drag,
                     ),
                     onMapReady: () {
-                      // Hide loading overlay once map is ready
-                      if (mounted) setState(() => _tilesLoading = false);
+                      if (mounted) {
+                        setState(() {
+                          _tilesLoading = false;
+                          _mapReady = true;
+                        });
+                        if (_osrmRoute != null) {
+                          final (center, zoom) = _fitBounds(_osrmRoute!.points);
+                          _mapController.move(center, zoom);
+                        }
+                      }
                     },
                   ),
                   children: [
@@ -293,13 +484,21 @@ class _TripRouteMapViewState extends State<TripRouteMapView> {
                       urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                       userAgentPackageName: 'com.ontheroad.app.on_the_road',
                     ),
-                    // Route polyline
+                    // Route polyline (road route from OSRM, or fallback straight line)
                     PolylineLayer(
                       polylines: [
+                        if (isRoadRoute)
+                          Polyline(
+                            points: routePoints,
+                            strokeWidth: 7.0,
+                            color: const Color(0xFF0F172A).withValues(alpha: 0.25),
+                          ),
                         Polyline(
                           points: routePoints,
-                          strokeWidth: 4.0,
-                          color: const Color(0xFFF59E0B),
+                          strokeWidth: isRoadRoute ? 4.5 : 3.5,
+                          color: isRoadRoute
+                              ? const Color(0xFFF59E0B)
+                              : const Color(0xFFF59E0B).withValues(alpha: 0.65),
                         ),
                       ],
                     ),
@@ -394,6 +593,67 @@ class _TripRouteMapViewState extends State<TripRouteMapView> {
                   ),
                 ),
 
+                // ── Distance & duration / OSRM status badge (F) ───────────
+                if (_osrmRoute != null || _routeLoading)
+                  Positioned.directional(
+                    textDirection: Directionality.of(context),
+                    bottom: 10,
+                    start: 10,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF0F172A).withValues(alpha: 0.80),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (_routeLoading) ...[
+                            const SizedBox(
+                              width: 11,
+                              height: 11,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 1.8,
+                                color: Color(0xFFF59E0B),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              AppStrings.tr(
+                                context,
+                                ar: 'حساب المسار…',
+                                en: 'Routing…',
+                              ),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ] else ...[
+                            const Icon(
+                              Icons.route_rounded,
+                              color: Color(0xFFF59E0B),
+                              size: 13,
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              _formatRouteStats(context, _osrmRoute!),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+
                 // ── Copy-route button (G) ─────────────────────────────────
                 Positioned.directional(
                   textDirection: Directionality.of(context),
@@ -440,7 +700,7 @@ class _TripRouteMapViewState extends State<TripRouteMapView> {
             ),
           ),
 
-          // ── Bottom bar: navigation + copy ─────────────────────────────
+          // ── Bottom bar: navigation ────────────────────────────────────
           if (widget.showOpenInGoogleMaps)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
