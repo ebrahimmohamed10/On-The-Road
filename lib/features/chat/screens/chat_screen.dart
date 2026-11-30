@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_strings.dart';
 import '../services/chat_service.dart';
 
@@ -244,7 +245,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             ),
             const SizedBox(height: 20),
             ElevatedButton.icon(
-              onPressed: () => Navigator.pop(ctx),
+              onPressed: () async {
+                Navigator.pop(ctx);
+                final phoneNumber = phone ?? '';
+                if (phoneNumber.isNotEmpty) {
+                  final uri = Uri(scheme: 'tel', path: phoneNumber);
+                  if (await canLaunchUrl(uri)) await launchUrl(uri);
+                }
+              },
               icon: const Icon(Icons.phone_rounded),
               label: Text(AppStrings.callDriver(context)),
               style: ElevatedButton.styleFrom(
@@ -284,7 +292,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         titleSpacing: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-          onPressed: () => context.pop(),
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/chat/inbox');
+            }
+          },
         ),
         title: Row(
           children: [

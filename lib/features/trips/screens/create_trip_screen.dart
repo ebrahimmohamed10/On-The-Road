@@ -246,7 +246,13 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
         title: Text(AppStrings.publishNewTrip(context)),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-          onPressed: () => context.pop(),
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/driver/home');
+            }
+          },
         ),
         actions: const [
           Padding(
@@ -417,14 +423,17 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            AppStrings.tr(
-                              context,
-                              ar: 'عدد المقاعد المعروضة للحجز',
-                              en: 'Number of offered seats',
+                          Expanded(
+                            child: Text(
+                              AppStrings.tr(
+                                context,
+                                ar: 'عدد المقاعد المعروضة للحجز',
+                                en: 'Number of offered seats',
+                              ),
+                              style: TextStyle(fontSize: 13, color: theme.hintColor),
                             ),
-                            style: TextStyle(fontSize: 13, color: theme.hintColor),
                           ),
+                          const SizedBox(width: 8),
                           Row(
                             children: [
                               IconButton(
@@ -570,9 +579,11 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
             children: [
               Icon(icon, size: 18, color: const Color(0xFFF59E0B)),
               const SizedBox(width: 8),
-              Text(
-                title,
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                ),
               ),
             ],
           ),

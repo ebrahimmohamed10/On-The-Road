@@ -108,7 +108,13 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         title: Text(AppStrings.notificationsTitle(context)),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-          onPressed: () => context.pop(),
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/passenger/home');
+            }
+          },
         ),
         actions: [
           TextButton(
@@ -211,6 +217,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                                       ),
                                     ),
                                   ),
+                                  const SizedBox(width: 8),
                                   Text(
                                     timeStr,
                                     style: TextStyle(

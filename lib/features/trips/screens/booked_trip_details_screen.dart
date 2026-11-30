@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../shared/widgets/app_bottom_nav.dart';
 import '../../../shared/widgets/trip_route_map_view.dart';
@@ -67,7 +68,13 @@ class BookedTripDetailsScreen extends ConsumerWidget {
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-          onPressed: () => context.pop(),
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/passenger/bookings');
+            }
+          },
         ),
         title: Text(
           AppStrings.tripDetails(context),
@@ -173,13 +180,16 @@ class BookedTripDetailsScreen extends ConsumerWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        dateHeader,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
+                      Expanded(
+                        child: Text(
+                          dateHeader,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
                         ),
                       ),
+                      const SizedBox(width: 8),
                       Row(
                         children: [
                           Icon(
@@ -482,12 +492,14 @@ class BookedTripDetailsScreen extends ConsumerWidget {
                     children: [
                       const Icon(Icons.shield_outlined, size: 18, color: Color(0xFFD97706)),
                       const SizedBox(width: 8),
-                      Text(
-                        AppStrings.yourSafety(context),
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                          color: isDark ? const Color(0xFFFDE68A) : const Color(0xFF92400E),
+                      Expanded(
+                        child: Text(
+                          AppStrings.yourSafety(context),
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                            color: isDark ? const Color(0xFFFDE68A) : const Color(0xFF92400E),
+                          ),
                         ),
                       ),
                     ],
@@ -573,36 +585,41 @@ class BookedTripDetailsScreen extends ConsumerWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.shield_outlined,
-                            size: 15,
-                            color: theme.hintColor,
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            AppStrings.paymentCashToDriver(context),
-                            style: TextStyle(
-                              fontSize: 12,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.shield_outlined,
+                              size: 15,
                               color: theme.hintColor,
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        AppStrings.total(context),
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: theme.hintColor,
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                AppStrings.paymentCashToDriver(context),
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: theme.hintColor,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 4),
+                        Text(
+                          AppStrings.total(context),
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: theme.hintColor,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
+                  const SizedBox(width: 8),
                   Text(
                     '$price ${AppStrings.currency(context)}',
                     style: TextStyle(
@@ -666,12 +683,14 @@ class BookedTripDetailsScreen extends ConsumerWidget {
                   children: [
                     const Icon(Icons.cancel_outlined, color: Color(0xFFEF4444), size: 18),
                     const SizedBox(width: 8),
-                    Text(
-                      AppStrings.tr(context, ar: 'تم إلغاء هذا الحجز', en: 'This booking has been cancelled'),
-                      style: const TextStyle(
-                        color: Color(0xFFEF4444),
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
+                    Flexible(
+                      child: Text(
+                        AppStrings.tr(context, ar: 'تم إلغاء هذا الحجز', en: 'This booking has been cancelled'),
+                        style: const TextStyle(
+                          color: Color(0xFFEF4444),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
                       ),
                     ),
                   ],
@@ -955,7 +974,11 @@ class BookedTripDetailsScreen extends ConsumerWidget {
                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                 ),
                 trailing: ElevatedButton.icon(
-                  onPressed: () => Navigator.pop(ctx),
+                  onPressed: () async {
+                    Navigator.pop(ctx);
+                    final uri = Uri(scheme: 'tel', path: '122');
+                    if (await canLaunchUrl(uri)) await launchUrl(uri);
+                  },
                   icon: const Icon(Icons.phone, size: 14),
                   label: const Text('122'),
                   style: ElevatedButton.styleFrom(
@@ -981,7 +1004,11 @@ class BookedTripDetailsScreen extends ConsumerWidget {
                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                 ),
                 trailing: ElevatedButton.icon(
-                  onPressed: () => Navigator.pop(ctx),
+                  onPressed: () async {
+                    Navigator.pop(ctx);
+                    final uri = Uri(scheme: 'tel', path: '123');
+                    if (await canLaunchUrl(uri)) await launchUrl(uri);
+                  },
                   icon: const Icon(Icons.phone, size: 14),
                   label: const Text('123'),
                   style: ElevatedButton.styleFrom(
@@ -1007,7 +1034,11 @@ class BookedTripDetailsScreen extends ConsumerWidget {
                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                 ),
                 trailing: ElevatedButton.icon(
-                  onPressed: () => Navigator.pop(ctx),
+                  onPressed: () async {
+                    Navigator.pop(ctx);
+                    final uri = Uri(scheme: 'tel', path: '128');
+                    if (await canLaunchUrl(uri)) await launchUrl(uri);
+                  },
                   icon: const Icon(Icons.phone, size: 14),
                   label: const Text('اتصال'),
                   style: ElevatedButton.styleFrom(

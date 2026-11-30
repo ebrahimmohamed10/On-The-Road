@@ -43,10 +43,16 @@ class HeroWelcomeScreen extends ConsumerWidget {
 
           // 3. المحتوى
           SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-              child: Column(
-                children: [
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: (constraints.maxHeight - 24).clamp(0, double.infinity),
+                  ),
+                  child: IntrinsicHeight(
+                    child: Column(
+                      children: [
                   // شريط علوي خفيف لزر اللغات والثيم
                   const Row(
                     mainAxisAlignment: MainAxisAlignment.end,
@@ -192,8 +198,11 @@ class HeroWelcomeScreen extends ConsumerWidget {
 
                   // الرابط السفلي: لديك حساب بالفعل؟ سجل الدخول
                   Center(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    child: Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 6,
+                      runSpacing: 4,
                       children: [
                         Text(
                           AppStrings.alreadyHaveAccount(context),
@@ -202,7 +211,6 @@ class HeroWelcomeScreen extends ConsumerWidget {
                             fontSize: 14,
                           ),
                         ),
-                        const SizedBox(width: 6),
                         GestureDetector(
                           onTap: () => context.go('/auth/login'),
                           child: Text(
@@ -223,8 +231,11 @@ class HeroWelcomeScreen extends ConsumerWidget {
               ),
             ),
           ),
-        ],
+        ),
       ),
-    );
+    ),
+    ],
+  ),
+);
   }
 }

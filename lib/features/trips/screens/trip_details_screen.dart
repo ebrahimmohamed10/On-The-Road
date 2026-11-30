@@ -27,7 +27,13 @@ class TripDetailsScreen extends ConsumerWidget {
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-          onPressed: () => context.pop(),
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/passenger/search');
+            }
+          },
         ),
         title: Text(AppStrings.tripDetails(context)),
         actions: const [
@@ -263,8 +269,14 @@ class TripDetailsScreen extends ConsumerWidget {
         child: SafeArea(
           child: Row(
             children: [
-              const Expanded(
-                child: Text('Fare is calculated after you choose your stops'),
+              Expanded(
+                child: Text(
+                  AppStrings.tr(
+                    context,
+                    ar: 'تُحسب الأجرة بعد اختيار محطاتك',
+                    en: 'Fare is calculated after you choose your stops',
+                  ),
+                ),
               ),
               const SizedBox(width: 20),
               Expanded(
@@ -301,13 +313,16 @@ class TripDetailsScreen extends ConsumerWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          route,
-          style: TextStyle(
-            fontWeight: isFull ? FontWeight.bold : FontWeight.w500,
-            fontSize: 14,
+        Expanded(
+          child: Text(
+            route,
+            style: TextStyle(
+              fontWeight: isFull ? FontWeight.bold : FontWeight.w500,
+              fontSize: 14,
+            ),
           ),
         ),
+        const SizedBox(width: 8),
         Text(
           '$price ${AppStrings.currency(context)}',
           style: TextStyle(

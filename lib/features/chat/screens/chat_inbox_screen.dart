@@ -231,7 +231,7 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
         const SizedBox(height: 28),
         Center(
           child: ElevatedButton.icon(
-            onPressed: () => context.go('/passenger/search'),
+            onPressed: () => context.push('/passenger/search'),
             icon: const Icon(Icons.search_rounded),
             label: Text(AppStrings.searchRidesBtn(context)),
             style: ElevatedButton.styleFrom(

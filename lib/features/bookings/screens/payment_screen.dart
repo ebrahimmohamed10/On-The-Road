@@ -170,11 +170,13 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                   // خط السير
                   Row(
                     children: [
-                      Text(
-                        '$fromCity ➔ $toCity',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
+                      Expanded(
+                        child: Text(
+                          '$fromCity ➔ $toCity',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
                         ),
                       ),
                     ],
@@ -207,11 +209,13 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      Text(
-                        driverName,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
+                      Expanded(
+                        child: Text(
+                          driverName,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
                         ),
                       ),
                     ],
@@ -365,12 +369,14 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                         color: theme.hintColor,
                       ),
                       const SizedBox(width: 6),
-                      Text(
-                        AppStrings.noHiddenFees(context),
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: theme.hintColor,
-                          fontWeight: FontWeight.w500,
+                      Flexible(
+                        child: Text(
+                          AppStrings.noHiddenFees(context),
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: theme.hintColor,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
                     ],

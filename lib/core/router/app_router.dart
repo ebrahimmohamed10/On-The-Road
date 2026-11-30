@@ -77,7 +77,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       }
       if (state.matchedLocation.startsWith('/driver/')) {
         final destination = await authService.landingDestination();
-        return destination.location == '/driver/home'
+        return destination.location.startsWith('/driver')
             ? null
             : destination.location;
       }

@@ -13,10 +13,16 @@ class VerificationSubmittedScreen extends ConsumerWidget {
 
     return Scaffold(
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          child: Column(
-            children: [
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: (constraints.maxHeight - 32).clamp(0, double.infinity),
+              ),
+              child: IntrinsicHeight(
+                child: Column(
+                  children: [
               const Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
@@ -123,6 +129,9 @@ class VerificationSubmittedScreen extends ConsumerWidget {
           ),
         ),
       ),
+    ),
+  ),
+),
     );
   }
 }

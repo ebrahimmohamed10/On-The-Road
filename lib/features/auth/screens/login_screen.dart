@@ -243,14 +243,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
                 // رابط إنشاء حساب جديد
                 Center(
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 6,
+                    runSpacing: 4,
                     children: [
                       Text(
                         AppStrings.dontHaveAccount(context),
                         style: theme.textTheme.bodyMedium,
                       ),
-                      const SizedBox(width: 6),
                       TextButton(
                         onPressed: () => context.go('/auth/register'),
                         style: TextButton.styleFrom(

@@ -50,6 +50,7 @@ class _AppBottomNavState extends State<AppBottomNav> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final isDriver = _cachedIsDriver ?? false;
+    final location = GoRouterState.of(context).matchedLocation;
 
     return Container(
       decoration: BoxDecoration(
@@ -63,14 +64,14 @@ class _AppBottomNavState extends State<AppBottomNav> {
       ),
       child: SafeArea(
         top: false,
-        child: SizedBox(
-          height: 60,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 60),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               _buildNavItem(
                 context,
-                index: 0,
+                isSelected: location.startsWith('/passenger/home') ||
+                    (widget.currentIndex == 0 && !location.startsWith('/passenger/profile')),
                 icon: Icons.home_outlined,
                 activeIcon: Icons.home_rounded,
                 label: AppStrings.navHome(context),
@@ -78,7 +79,12 @@ class _AppBottomNavState extends State<AppBottomNav> {
               ),
               _buildNavItem(
                 context,
-                index: 1,
+                isSelected: location.startsWith('/passenger/bookings') ||
+                    location.startsWith('/passenger/trip-details') ||
+                    location.startsWith('/passenger/booked-trip') ||
+                    location.startsWith('/passenger/payment') ||
+                    location.startsWith('/passenger/booking-confirmation') ||
+                    widget.currentIndex == 1,
                 icon: Icons.adjust_rounded,
                 activeIcon: Icons.adjust_rounded,
                 label: AppStrings.navRides(context),
@@ -86,7 +92,7 @@ class _AppBottomNavState extends State<AppBottomNav> {
               ),
               _buildNavItem(
                 context,
-                index: 2,
+                isSelected: location.startsWith('/chat') || widget.currentIndex == 2,
                 icon: Icons.chat_bubble_outline_rounded,
                 activeIcon: Icons.chat_bubble_rounded,
                 label: AppStrings.navMessages(context),
@@ -95,15 +101,15 @@ class _AppBottomNavState extends State<AppBottomNav> {
               if (isDriver)
                 _buildNavItem(
                   context,
-                  index: 3,
+                  isSelected: location.startsWith('/driver'),
                   icon: Icons.dashboard_customize_outlined,
                   activeIcon: Icons.dashboard_customize_rounded,
-                  label: AppStrings.tr(context, ar: 'لوحة السائق', en: 'Driver'),
+                  label: AppStrings.tr(context, ar: 'السائق', en: 'Driver'),
                   route: '/driver/home',
                 ),
               _buildNavItem(
                 context,
-                index: isDriver ? 4 : 3,
+                isSelected: location.startsWith('/passenger/profile'),
                 icon: Icons.person_outline_rounded,
                 activeIcon: Icons.person_rounded,
                 label: AppStrings.navAccount(context),
@@ -118,43 +124,47 @@ class _AppBottomNavState extends State<AppBottomNav> {
 
   Widget _buildNavItem(
     BuildContext context, {
-    required int index,
+    required bool isSelected,
     required IconData icon,
     required IconData activeIcon,
     required String label,
     required String route,
   }) {
-    final isSelected = widget.currentIndex == index;
     final activeColor = const Color(0xFFF59E0B);
     final inactiveColor = const Color(0xFF94A3B8);
 
-    return InkWell(
-      onTap: () {
-        if (!isSelected) {
-          context.go(route);
-        }
-      },
-      borderRadius: BorderRadius.circular(12),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              isSelected ? activeIcon : icon,
-              size: 22,
-              color: isSelected ? activeColor : inactiveColor,
-            ),
-            const SizedBox(height: 3),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+    return Expanded(
+      child: InkWell(
+        onTap: () {
+          if (!isSelected) {
+            context.go(route);
+          }
+        },
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                isSelected ? activeIcon : icon,
+                size: 22,
                 color: isSelected ? activeColor : inactiveColor,
               ),
-            ),
-          ],
+              const SizedBox(height: 3),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                  color: isSelected ? activeColor : inactiveColor,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

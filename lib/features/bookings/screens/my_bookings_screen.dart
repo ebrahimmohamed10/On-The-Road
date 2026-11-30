@@ -217,11 +217,14 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen>
     final statusColor = _statusColor(status);
     final statusText = _statusLabel(context, status);
 
+    final rawId = booking['id']?.toString() ?? '2841';
+    final shortId = (rawId.length >= 4 ? rawId.substring(0, 4) : rawId).toUpperCase();
+
     return InkWell(
       onTap: () {
         context.push('/passenger/trip-details', extra: {
           'bookingId': booking['id']?.toString(),
-          'bookingRef': '#OTR-${(booking['id']?.toString().substring(0, 4) ?? '2841').toUpperCase()}',
+          'bookingRef': '#OTR-$shortId',
           'driverName': driverName,
           'driverInitials': driverName.split(' ').map((e) => e.isNotEmpty ? e[0] : '').take(2).join(),
           'driverRating': driver['rating']?.toString() ?? '4.9',
@@ -294,17 +297,26 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen>
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.person_outline_rounded,
-                      size: 16,
-                      color: Color(0xFFF59E0B),
-                    ),
-                    const SizedBox(width: 6),
-                    Text('$driverName • $car', style: const TextStyle(fontSize: 12)),
-                  ],
+                Expanded(
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.person_outline_rounded,
+                        size: 16,
+                        color: Color(0xFFF59E0B),
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          '$driverName • $car',
+                          style: const TextStyle(fontSize: 12),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
+                const SizedBox(width: 8),
                 Text(
                   '$price ${AppStrings.currency(context)}',
                   style: const TextStyle(

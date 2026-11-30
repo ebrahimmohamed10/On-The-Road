@@ -479,24 +479,30 @@ class _DriverHomeScreenState extends ConsumerState<DriverHomeScreen>
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.airline_seat_recline_extra_rounded,
-                          size: 16,
-                          color: Color(0xFFF59E0B),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          AppStrings.tr(
-                            context,
-                            ar: '$bookedSeatsCount / $totalSeats مقاعد محجوزة',
-                            en: '$bookedSeatsCount / $totalSeats seats booked',
+                    Expanded(
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.airline_seat_recline_extra_rounded,
+                            size: 16,
+                            color: Color(0xFFF59E0B),
                           ),
-                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-                        ),
-                      ],
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              AppStrings.tr(
+                                context,
+                                ar: '$bookedSeatsCount / $totalSeats مقاعد محجوزة',
+                                en: '$bookedSeatsCount / $totalSeats seats booked',
+                              ),
+                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
+                    const SizedBox(width: 8),
                     Text(
                       AppStrings.tr(
                         context,
@@ -513,13 +519,17 @@ class _DriverHomeScreenState extends ConsumerState<DriverHomeScreen>
 
           // Trip Control Buttons
           Container(
+            width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
               color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC),
               borderRadius: const BorderRadius.vertical(bottom: Radius.circular(18)),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
               children: [
                 if (status == 'published') ...[
                   ElevatedButton.icon(
@@ -636,7 +646,13 @@ class _DriverHomeScreenState extends ConsumerState<DriverHomeScreen>
                         ),
                         if (phone != null) ...[
                           const SizedBox(width: 8),
-                          Text('• $phone', style: TextStyle(fontSize: 11, color: theme.hintColor)),
+                          Flexible(
+                            child: Text(
+                              '• $phone',
+                              style: TextStyle(fontSize: 11, color: theme.hintColor),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                         ],
                       ],
                     ),
@@ -661,24 +677,27 @@ class _DriverHomeScreenState extends ConsumerState<DriverHomeScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '$pickup ➔ $dropoff',
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    AppStrings.tr(
-                      context,
-                      ar: '$seats مقاعد مطلوبة',
-                      en: '$seats seats requested',
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '$pickup ➔ $dropoff',
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                     ),
-                    style: TextStyle(fontSize: 12, color: theme.hintColor),
-                  ),
-                ],
+                    const SizedBox(height: 3),
+                    Text(
+                      AppStrings.tr(
+                        context,
+                        ar: '$seats مقاعد مطلوبة',
+                        en: '$seats seats requested',
+                      ),
+                      style: TextStyle(fontSize: 12, color: theme.hintColor),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Text(
                 '$price ${AppStrings.currency(context)}',
                 style: const TextStyle(

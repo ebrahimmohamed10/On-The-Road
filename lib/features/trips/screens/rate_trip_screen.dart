@@ -121,7 +121,13 @@ class _RateTripScreenState extends ConsumerState<RateTripScreen> {
                   Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: GestureDetector(
-                      onTap: () => context.pop(),
+                      onTap: () {
+                        if (context.canPop()) {
+                          context.pop();
+                        } else {
+                          context.go('/passenger/bookings');
+                        }
+                      },
                       child: Container(
                         width: 36,
                         height: 36,

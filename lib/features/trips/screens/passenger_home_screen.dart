@@ -145,9 +145,11 @@ class PassengerHomeScreen extends ConsumerWidget {
                         children: [
                           const Icon(Icons.trip_origin_rounded, color: Color(0xFF10B981), size: 20),
                           const SizedBox(width: 12),
-                          Text(
-                            AppStrings.fromCity(context),
-                            style: TextStyle(color: theme.hintColor, fontSize: 14),
+                          Expanded(
+                            child: Text(
+                              AppStrings.fromCity(context),
+                              style: TextStyle(color: theme.hintColor, fontSize: 14),
+                            ),
                           ),
                         ],
                       ),
@@ -172,9 +174,11 @@ class PassengerHomeScreen extends ConsumerWidget {
                         children: [
                           const Icon(Icons.location_on_rounded, color: Color(0xFFEF4444), size: 20),
                           const SizedBox(width: 12),
-                          Text(
-                            AppStrings.toCity(context),
-                            style: TextStyle(color: theme.hintColor, fontSize: 14),
+                          Expanded(
+                            child: Text(
+                              AppStrings.toCity(context),
+                              style: TextStyle(color: theme.hintColor, fontSize: 14),
+                            ),
                           ),
                         ],
                       ),
@@ -256,11 +260,21 @@ class PassengerHomeScreen extends ConsumerWidget {
                   price = 180;
                 }
 
+                final idStr = booking['id']?.toString() ?? '2841';
+                final shortId = (idStr.length >= 4 ? idStr.substring(0, 4) : idStr).toUpperCase();
+                final statusLabel = switch (status.toLowerCase()) {
+                  'pending' => AppStrings.pendingStatus(context),
+                  'completed' => AppStrings.completedStatus(context),
+                  'cancelled' => AppStrings.tr(context, ar: 'ملغي', en: 'Cancelled'),
+                  'rejected' => AppStrings.tr(context, ar: 'مرفوض', en: 'Rejected'),
+                  _ => AppStrings.confirmedStatus(context),
+                };
+
                 return InkWell(
                   onTap: () {
                     context.push('/passenger/trip-details', extra: {
                       'bookingId': booking['id']?.toString(),
-                      'bookingRef': '#OTR-${(booking['id']?.toString().substring(0, 4) ?? '2841').toUpperCase()}',
+                      'bookingRef': '#OTR-$shortId',
                       'driverName': driverName,
                       'driverInitials': driverName.split(' ').map((e) => e.isNotEmpty ? e[0] : '').take(2).join(),
                       'driverRating': driver['rating']?.toString() ?? '4.9',
@@ -270,7 +284,7 @@ class PassengerHomeScreen extends ConsumerWidget {
                       'from': from,
                       'to': to,
                       'date': dateStr,
-                      'status': AppStrings.confirmedStatus(context),
+                      'status': statusLabel,
                       'rawStatus': status,
                       'seats': seats,
                       'isPast': false,

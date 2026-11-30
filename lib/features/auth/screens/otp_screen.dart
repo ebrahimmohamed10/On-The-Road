@@ -146,7 +146,13 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-          onPressed: () => context.pop(),
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go(widget.registration ? '/auth/register' : '/auth/login');
+            }
+          },
         ),
         actions: const [
           Padding(
@@ -182,10 +188,12 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: List.generate(6, (index) {
-                    return SizedBox(
-                      width: 48,
-                      height: 56,
-                      child: TextFormField(
+                    return Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: index == 0 || index == 5 ? 2 : 4),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 48, minHeight: 56),
+                          child: TextFormField(
                         controller: _controllers[index],
                         focusNode: _focusNodes[index],
                         textAlign: TextAlign.center,
@@ -221,6 +229,8 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                             _verifyOtp();
                           }
                         },
+                      ),
+                        ),
                       ),
                     );
                   }),

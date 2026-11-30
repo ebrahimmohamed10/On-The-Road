@@ -81,6 +81,16 @@ class _SearchTripsScreenState extends ConsumerState<SearchTripsScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/passenger/home');
+            }
+          },
+        ),
         title: Text(AppStrings.findRide(context)),
         actions: const [
           Padding(

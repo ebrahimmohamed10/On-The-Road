@@ -202,11 +202,13 @@ class _SeatBookingScreenState extends State<SeatBookingScreen> {
                       icon: const Icon(Icons.add_circle_outline),
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      AppStrings.tr(
-                        context,
-                        ar: 'من أصل $_seatCapacity مقاعد متاحة',
-                        en: 'of $_seatCapacity seats available',
+                    Expanded(
+                      child: Text(
+                        AppStrings.tr(
+                          context,
+                          ar: 'من أصل $_seatCapacity مقاعد متاحة',
+                          en: 'of $_seatCapacity seats available',
+                        ),
                       ),
                     ),
                   ],

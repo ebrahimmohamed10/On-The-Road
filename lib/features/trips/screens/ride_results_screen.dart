@@ -146,11 +146,18 @@ class _RideResultsScreenState extends ConsumerState<RideResultsScreen> {
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-          onPressed: () => context.pop(),
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/passenger/search');
+            }
+          },
         ),
         title: Text(
           '$fromCity ➔ $toCity',
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+          overflow: TextOverflow.ellipsis,
         ),
         actions: const [
           Padding(
@@ -267,6 +274,7 @@ class _RideResultsScreenState extends ConsumerState<RideResultsScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
                         trip['departureTime'],
@@ -291,9 +299,14 @@ class _RideResultsScreenState extends ConsumerState<RideResultsScreen> {
                       ),
                     ],
                   ),
-                  Text(
-                    displayedFare,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      displayedFare,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                      textAlign: TextAlign.end,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ],
               ),
@@ -325,63 +338,72 @@ class _RideResultsScreenState extends ConsumerState<RideResultsScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 18,
-                        backgroundColor: const Color(0xFF0F172A),
-                        child: Text(
-                          trip['driverName'].toString().isEmpty
-                              ? '?'
-                              : trip['driverName'].toString().substring(0, 1),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            trip['driverName'],
+                  Expanded(
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 18,
+                          backgroundColor: const Color(0xFF0F172A),
+                          child: Text(
+                            trip['driverName'].toString().isEmpty
+                                ? '?'
+                                : trip['driverName'].toString().substring(0, 1),
                             style: const TextStyle(
+                              color: Colors.white,
                               fontWeight: FontWeight.bold,
-                              fontSize: 13,
+                              fontSize: 14,
                             ),
                           ),
-                          Row(
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Icon(
-                                Icons.star_rounded,
-                                size: 14,
-                                color: Color(0xFFF59E0B),
-                              ),
-                              const SizedBox(width: 2),
                               Text(
-                                '${trip['driverRating']}',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: theme.hintColor,
+                                trip['driverName'],
+                                style: const TextStyle(
                                   fontWeight: FontWeight.bold,
+                                  fontSize: 13,
                                 ),
+                                overflow: TextOverflow.ellipsis,
                               ),
-                              const SizedBox(width: 6),
-                              Text(
-                                '• ${trip['carModel']}',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: theme.hintColor,
-                                ),
+                              Row(
+                                children: [
+                                  const Icon(
+                                    Icons.star_rounded,
+                                    size: 14,
+                                    color: Color(0xFFF59E0B),
+                                  ),
+                                  const SizedBox(width: 2),
+                                  Text(
+                                    '${trip['driverRating']}',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: theme.hintColor,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Flexible(
+                                    child: Text(
+                                      '• ${trip['carModel']}',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: theme.hintColor,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           ),
-                        ],
-                      ),
-                    ],
+                        ),
+                      ],
+                    ),
                   ),
+                  const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
