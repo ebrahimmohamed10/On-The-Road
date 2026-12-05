@@ -8,6 +8,7 @@ import DashboardPage from "./pages/DashboardPage";
 import QueuePage from "./pages/QueuePage";
 import ReviewPage from "./pages/ReviewPage";
 import DriversPage from "./pages/DriversPage";
+import PassengersPage from "./pages/PassengersPage";
 import TripsPage from "./pages/TripsPage";
 import ComplaintsPage from "./pages/ComplaintsPage";
 import TariffPage from "./pages/TariffPage";
@@ -42,6 +43,7 @@ export default function App() {
                 <Route path="/queue" element={<QueuePage />} />
                 <Route path="/review/:id" element={<ReviewPage />} />
                 <Route path="/drivers" element={<DriversPage />} />
+                <Route path="/passengers" element={<PassengersPage />} />
                 <Route path="/trips" element={<TripsPage />} />
                 <Route path="/locations" element={<LocationsPage />} />
                 <Route path="/complaints" element={<ComplaintsPage />} />

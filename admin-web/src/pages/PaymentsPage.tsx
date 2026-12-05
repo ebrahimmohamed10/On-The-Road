@@ -1,6 +1,14 @@
 ﻿import { useCallback, useEffect, useMemo, useState } from "react";
-import { Banknote, CheckCircle2, Clock, RotateCcw, X } from "lucide-react";
+import {
+  Banknote,
+  CheckCircle2,
+  Clock,
+  Download,
+  RotateCcw,
+  X,
+} from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
+import { downloadCsv } from "../lib/exportCsv";
 import { supabase } from "../lib/supabase";
 
 interface PaymentRow {
@@ -167,6 +175,94 @@ export default function PaymentsPage() {
     voided: { ar: "ملغاة", en: "Voided", cls: "bg-[#FEE2E2] text-[#DC2626]" },
   };
 
+  const handleExportCsv = () => {
+    const dateTag = new Date().toISOString().slice(0, 10);
+
+    if (tab === "payments") {
+      downloadCsv(
+        `payments_${dateTag}.csv`,
+        [
+          {
+            header: isAr ? "معرف المعاملة" : "Payment ID",
+            accessor: (r) => r.id,
+          },
+          {
+            header: isAr ? "معرف الحجز" : "Booking ID",
+            accessor: (r) => r.bookingId,
+          },
+          {
+            header: isAr ? "الراكب (الدافع)" : "Payer",
+            accessor: (r) => r.payerName,
+          },
+          {
+            header: isAr ? "السائق (المستلم)" : "Payee",
+            accessor: (r) => r.payeeName,
+          },
+          {
+            header: isAr ? "المبلغ" : "Amount",
+            accessor: (r) => r.amountEgp.toFixed(2),
+          },
+          {
+            header: isAr ? "العملة" : "Currency",
+            accessor: (r) => r.currency,
+          },
+          {
+            header: isAr ? "الحالة" : "Status",
+            accessor: (r) => {
+              const st = paymentStatusMeta[r.status];
+              return st ? (isAr ? st.ar : st.en) : r.status;
+            },
+          },
+          {
+            header: isAr ? "التاريخ" : "Created At",
+            accessor: (r) => new Date(r.createdAt).toLocaleString("en-GB"),
+          },
+        ],
+        payments,
+      );
+      return;
+    }
+
+    downloadCsv(
+      `refund_requests_${dateTag}.csv`,
+      [
+        {
+          header: isAr ? "معرف الطلب" : "Refund ID",
+          accessor: (r) => r.id,
+        },
+        {
+          header: isAr ? "معرف المعاملة" : "Payment ID",
+          accessor: (r) => r.paymentId,
+        },
+        {
+          header: isAr ? "مقدم الطلب" : "Requester",
+          accessor: (r) => r.requesterName,
+        },
+        {
+          header: isAr ? "المبلغ" : "Amount",
+          accessor: (r) => r.amountEgp.toFixed(2),
+        },
+        {
+          header: isAr ? "السبب" : "Reason",
+          accessor: (r) => r.reason,
+        },
+        {
+          header: isAr ? "الحالة" : "Status",
+          accessor: (r) => r.status,
+        },
+        {
+          header: isAr ? "ملاحظة القرار" : "Decision Note",
+          accessor: (r) => r.decisionNote ?? "",
+        },
+        {
+          header: isAr ? "التاريخ" : "Created At",
+          accessor: (r) => new Date(r.createdAt).toLocaleString("en-GB"),
+        },
+      ],
+      refunds,
+    );
+  };
+
   const handleRefundDecision = async (decision: "approved" | "rejected") => {
     if (!selectedRefund || processing) return;
     setProcessing(true);
@@ -217,17 +313,32 @@ export default function PaymentsPage() {
     await loadData();
   };
 
+  const canExport =
+    tab === "payments" ? payments.length > 0 : refunds.length > 0;
+
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold text-[#0B1736]">
-          {isAr ? "المدفوعات" : "Payments & Refunds"}
-        </h1>
-        <p className="text-xs text-slate-400 mt-1">
-          {isAr
-            ? "سجل تحصيلات الرحلات النقدية وطلبات الاسترداد"
-            : "Cash trip settlements and passenger refund requests"}
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-[#0B1736]">
+            {isAr ? "المدفوعات" : "Payments & Refunds"}
+          </h1>
+          <p className="text-xs text-slate-400 mt-1">
+            {isAr
+              ? "سجل تحصيلات الرحلات النقدية وطلبات الاسترداد"
+              : "Cash trip settlements and passenger refund requests"}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleExportCsv}
+          disabled={!canExport}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200/90 text-xs font-bold text-[#0B1736] hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+        >
+          <Download className="w-3.5 h-3.5" />
+          <span>{isAr ? "تصدير CSV" : "Export CSV"}</span>
+        </button>
       </div>
 
       {errorMsg && (

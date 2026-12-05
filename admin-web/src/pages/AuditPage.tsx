@@ -1,6 +1,7 @@
 ﻿import { useCallback, useEffect, useMemo, useState } from "react";
 import { Download, Search } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
+import { downloadCsv } from "../lib/exportCsv";
 import { supabase } from "../lib/supabase";
 
 type AuditFilter = "all" | "verification" | "admin" | "system";
@@ -177,24 +178,47 @@ export default function AuditPage() {
   const fmtNum = (n: number | string) => (isAr ? toArabicDigits(n) : String(n));
 
   const handleExportCsv = () => {
-    const headers = ["Time", "Source", "Actor", "Action", "Target", "Details"];
-    const rows = filtered.map((e) => [
-      e.occurredAt,
-      e.source,
-      `"${e.actorName.replace(/"/g, '""')}"`,
-      `"${e.actionLabel.replace(/"/g, '""')}"`,
-      `${e.targetType}#${e.targetId}`,
-      `"${e.notes.replace(/"/g, '""')}"`,
-    ]);
-    const csv =
-      "\uFEFF" + [headers, ...rows].map((r) => r.join(",")).join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "audit-log.csv";
-    a.click();
-    URL.revokeObjectURL(url);
+    const dateTag = new Date().toISOString().slice(0, 10);
+    const sourceLabels: Record<
+      AuditEntry["source"],
+      { ar: string; en: string }
+    > = {
+      verification: { ar: "قرارات التوثيق", en: "Verification" },
+      admin: { ar: "إجراءات الإدارة", en: "Admin Action" },
+      system: { ar: "سجل النظام", en: "System Log" },
+    };
+
+    downloadCsv(
+      `audit_log_${filter}_${dateTag}.csv`,
+      [
+        {
+          header: isAr ? "التوقيت" : "Timestamp",
+          accessor: (e) => new Date(e.occurredAt).toLocaleString("en-GB"),
+        },
+        {
+          header: isAr ? "المصدر" : "Source",
+          accessor: (e) =>
+            isAr ? sourceLabels[e.source].ar : sourceLabels[e.source].en,
+        },
+        {
+          header: isAr ? "القائم بالإجراء" : "Actor",
+          accessor: (e) => e.actorName,
+        },
+        {
+          header: isAr ? "القرار / الإجراء" : "Action",
+          accessor: (e) => e.actionLabel,
+        },
+        {
+          header: isAr ? "الهدف" : "Target",
+          accessor: (e) => `${e.targetType} #${e.targetId.toUpperCase()}`,
+        },
+        {
+          header: isAr ? "التفاصيل / الملاحظات" : "Details",
+          accessor: (e) => e.notes,
+        },
+      ],
+      filtered,
+    );
   };
 
   const tabs: { key: AuditFilter; label: string }[] = [
@@ -224,7 +248,8 @@ export default function AuditPage() {
         <button
           type="button"
           onClick={handleExportCsv}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200/90 text-xs font-bold text-[#0B1736] hover:bg-slate-50 cursor-pointer"
+          disabled={filtered.length === 0}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200/90 text-xs font-bold text-[#0B1736] hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
         >
           <Download className="w-3.5 h-3.5" />
           <span>{isAr ? "تصدير CSV" : "Export CSV"}</span>

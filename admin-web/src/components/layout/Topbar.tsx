@@ -216,7 +216,35 @@ export function Topbar() {
   useEffect(() => {
     loadNotifications();
   }, [loadNotifications]);
+  useEffect(() => {
+    const channel = supabase
+      .channel("topbar-alerts-live")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "verification_requests" },
+        () => loadNotifications(),
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "emergency_incidents" },
+        () => loadNotifications(),
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "reports" },
+        () => loadNotifications(),
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "refund_requests" },
+        () => loadNotifications(),
+      )
+      .subscribe();
 
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [loadNotifications]);
   useEffect(() => {
     const raw = query.trim();
     if (raw.length < 2) {

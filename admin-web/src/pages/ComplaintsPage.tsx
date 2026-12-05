@@ -11,7 +11,6 @@ interface UnifiedComplaint {
   title: string;
   description: string;
   reporterName: string;
-  reporterPhone: string;
   targetName: string | null;
   status: string;
   createdAt: string;
@@ -47,112 +46,142 @@ export default function ComplaintsPage() {
   const [nextStatus, setNextStatus] = useState("resolved");
   const [saving, setSaving] = useState(false);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    setErrorMsg(null);
+  const loadData = useCallback(
+    async (silent = false) => {
+      if (!silent) {
+        setLoading(true);
+      }
+      setErrorMsg(null);
 
-    const [reportsRes, emergencyRes, ticketsRes] = await Promise.all([
-      supabase
-        .from("reports")
-        .select(
-          "id, reporter_id, target_user_id, category, description, status, resolution_note, created_at",
-        )
-        .order("created_at", { ascending: false }),
-      supabase
-        .from("emergency_incidents")
-        .select(
-          "id, reporter_id, incident_type, details, status, resolution_note, reported_at",
-        )
-        .order("reported_at", { ascending: false }),
-      supabase
-        .from("support_tickets")
-        .select(
-          "id, user_id, category, subject, description, status, created_at",
-        )
-        .order("created_at", { ascending: false }),
-    ]);
+      const [reportsRes, emergencyRes, ticketsRes] = await Promise.all([
+        supabase
+          .from("reports")
+          .select(
+            "id, reporter_id, target_user_id, category, description, status, resolution_note, created_at",
+          )
+          .order("created_at", { ascending: false }),
+        supabase
+          .from("emergency_incidents")
+          .select(
+            "id, reporter_id, incident_type, details, status, resolution_note, reported_at",
+          )
+          .order("reported_at", { ascending: false }),
+        supabase
+          .from("support_tickets")
+          .select(
+            "id, user_id, category, subject, description, status, created_at",
+          )
+          .order("created_at", { ascending: false }),
+      ]);
 
-    const firstError =
-      reportsRes.error || emergencyRes.error || ticketsRes.error;
-    if (firstError) {
-      setErrorMsg(firstError.message);
+      const firstError =
+        reportsRes.error || emergencyRes.error || ticketsRes.error;
+      if (firstError) {
+        setErrorMsg(firstError.message);
+        setLoading(false);
+        return;
+      }
+
+      const userIds = Array.from(
+        new Set(
+          [
+            ...(reportsRes.data ?? []).flatMap((r) => [
+              r.reporter_id,
+              r.target_user_id,
+            ]),
+            ...(emergencyRes.data ?? []).map((e) => e.reporter_id),
+            ...(ticketsRes.data ?? []).map((t) => t.user_id),
+          ].filter((v): v is string => Boolean(v)),
+        ),
+      );
+
+      const { data: profiles } =
+        userIds.length > 0
+          ? await supabase.from("profiles").select("id, name").in("id", userIds)
+          : { data: [] };
+
+      const profileMap = new Map((profiles ?? []).map((p) => [p.id, p]));
+
+      const unified: UnifiedComplaint[] = [
+        ...(reportsRes.data ?? []).map((r) => ({
+          id: r.id,
+          source: "reports" as const,
+          title: r.category,
+          description: r.description,
+          reporterName:
+            profileMap.get(r.reporter_id)?.name || (isAr ? "مستخدم" : "User"),
+          targetName: r.target_user_id
+            ? profileMap.get(r.target_user_id)?.name || "—"
+            : null,
+          status: r.status,
+          createdAt: r.created_at,
+          resolutionNote: r.resolution_note,
+        })),
+        ...(emergencyRes.data ?? []).map((e) => ({
+          id: e.id,
+          source: "emergency" as const,
+          title: e.incident_type,
+          description: e.details || "—",
+          reporterName:
+            profileMap.get(e.reporter_id)?.name || (isAr ? "مستخدم" : "User"),
+          targetName: null,
+          status: e.status,
+          createdAt: e.reported_at,
+          resolutionNote: e.resolution_note,
+        })),
+        ...(ticketsRes.data ?? []).map((t) => ({
+          id: t.id,
+          source: "tickets" as const,
+          title: `${t.subject} (${t.category})`,
+          description: t.description,
+          reporterName:
+            profileMap.get(t.user_id)?.name || (isAr ? "مستخدم" : "User"),
+          targetName: null,
+          status: t.status,
+          createdAt: t.created_at,
+          resolutionNote: null,
+        })),
+      ];
+
+      setItems(unified);
       setLoading(false);
-      return;
-    }
-
-    const userIds = Array.from(
-      new Set(
-        [
-          ...(reportsRes.data ?? []).flatMap((r) => [
-            r.reporter_id,
-            r.target_user_id,
-          ]),
-          ...(emergencyRes.data ?? []).map((e) => e.reporter_id),
-          ...(ticketsRes.data ?? []).map((t) => t.user_id),
-        ].filter((v): v is string => Boolean(v)),
-      ),
-    );
-
-    const { data: profiles } =
-      userIds.length > 0
-        ? await supabase
-            .from("profiles")
-            .select("id, name, phone")
-            .in("id", userIds)
-        : { data: [] };
-
-    const profileMap = new Map((profiles ?? []).map((p) => [p.id, p]));
-
-    const unified: UnifiedComplaint[] = [
-      ...(reportsRes.data ?? []).map((r) => ({
-        id: r.id,
-        source: "reports" as const,
-        title: r.category,
-        description: r.description,
-        reporterName:
-          profileMap.get(r.reporter_id)?.name || (isAr ? "مستخدم" : "User"),
-        reporterPhone: profileMap.get(r.reporter_id)?.phone || "—",
-        targetName: r.target_user_id
-          ? profileMap.get(r.target_user_id)?.name || "—"
-          : null,
-        status: r.status,
-        createdAt: r.created_at,
-        resolutionNote: r.resolution_note,
-      })),
-      ...(emergencyRes.data ?? []).map((e) => ({
-        id: e.id,
-        source: "emergency" as const,
-        title: e.incident_type,
-        description: e.details || "—",
-        reporterName:
-          profileMap.get(e.reporter_id)?.name || (isAr ? "مستخدم" : "User"),
-        reporterPhone: profileMap.get(e.reporter_id)?.phone || "—",
-        targetName: null,
-        status: e.status,
-        createdAt: e.reported_at,
-        resolutionNote: e.resolution_note,
-      })),
-      ...(ticketsRes.data ?? []).map((t) => ({
-        id: t.id,
-        source: "tickets" as const,
-        title: `${t.subject} (${t.category})`,
-        description: t.description,
-        reporterName:
-          profileMap.get(t.user_id)?.name || (isAr ? "مستخدم" : "User"),
-        reporterPhone: profileMap.get(t.user_id)?.phone || "—",
-        targetName: null,
-        status: t.status,
-        createdAt: t.created_at,
-        resolutionNote: null,
-      })),
-    ];
-
-    setItems(unified);
-    setLoading(false);
-  }, [isAr]);
+    },
+    [isAr],
+  );
 
   useEffect(() => {
     loadData();
+  }, [loadData]);
+
+  useEffect(() => {
+    const channel = supabase
+      .channel("complaints-page-live")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "reports" },
+        () => {
+          loadData(true);
+        },
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "emergency_incidents" },
+        () => {
+          loadData(true);
+        },
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "support_tickets" },
+        () => {
+          loadData(true);
+        },
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [loadData]);
 
   const counts = useMemo(() => {
@@ -423,11 +452,6 @@ export default function ComplaintsPage() {
                         <div className="font-semibold text-slate-700">
                           {item.reporterName}
                         </div>
-                        {item.reporterPhone !== "—" && (
-                          <div className="text-[11px] text-slate-400">
-                            {fmtNum(item.reporterPhone)}
-                          </div>
-                        )}
                       </td>
 
                       {activeSource === "reports" && (

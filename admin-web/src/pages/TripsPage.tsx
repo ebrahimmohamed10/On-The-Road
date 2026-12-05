@@ -1,7 +1,7 @@
 ﻿import { useCallback, useEffect, useMemo, useState } from "react";
-
-import { Calendar, Radio, Search, Users, X } from "lucide-react";
+import { Calendar, Download, Radio, Search, Users, X } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
+import { downloadCsv } from "../lib/exportCsv";
 import { supabase } from "../lib/supabase";
 import { LiveTripTrackerModal } from "../components/trips/LiveTripTrackerModal";
 
@@ -217,6 +217,73 @@ export default function TripsPage() {
     },
   };
 
+  const handleExportCsv = () => {
+    const dateTag = new Date().toISOString().slice(0, 10);
+    downloadCsv(
+      `trips_${filter}_${dateTag}.csv`,
+      [
+        {
+          header: isAr ? "كود الرحلة" : "Trip Code",
+          accessor: (r) => r.code,
+        },
+        {
+          header: isAr ? "معرف الرحلة" : "Trip ID",
+          accessor: (r) => r.id,
+        },
+        {
+          header: isAr ? "نقطة الانطلاق" : "Origin City",
+          accessor: (r) => r.originCity,
+        },
+        {
+          header: isAr ? "الوجهة" : "Destination City",
+          accessor: (r) => r.destinationCity,
+        },
+        {
+          header: isAr ? "السائق" : "Driver",
+          accessor: (r) => r.driverName,
+        },
+        {
+          header: isAr ? "هاتف السائق" : "Driver Phone",
+          accessor: (r) => r.driverPhone,
+        },
+        {
+          header: isAr ? "موعد التحرك" : "Departure Time",
+          accessor: (r) => new Date(r.departureTime).toLocaleString("en-GB"),
+        },
+        {
+          header: isAr ? "المقاعد المحجوزة" : "Booked Seats",
+          accessor: (r) => r.bookedSeats,
+        },
+        {
+          header: isAr ? "إجمالي المقاعد" : "Total Seats",
+          accessor: (r) => r.totalSeats,
+        },
+        {
+          header: isAr ? "إجمالي الإيراد (ج.م)" : "Revenue (EGP)",
+          accessor: (r) =>
+            r.bookings
+              .filter((b) =>
+                ["pending", "confirmed", "completed"].includes(b.status),
+              )
+              .reduce((sum, b) => sum + b.priceEgp, 0)
+              .toFixed(2),
+        },
+        {
+          header: isAr ? "الحالة" : "Status",
+          accessor: (r) => {
+            const st = statusMeta[r.status];
+            return st ? (isAr ? st.ar : st.en) : r.status;
+          },
+        },
+        {
+          header: isAr ? "سبب الإلغاء" : "Cancellation Reason",
+          accessor: (r) => r.cancellationReason ?? "",
+        },
+      ],
+      filteredTrips,
+    );
+  };
+
   const handleAdminCancelTrip = async () => {
     if (!selectedTrip || !cancelReason.trim() || cancelling) return;
     setCancelling(true);
@@ -305,14 +372,26 @@ export default function TripsPage() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setLiveTrackerOpen(true)}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0B1736] text-white text-xs font-bold hover:bg-[#142552] transition-colors cursor-pointer"
-        >
-          <Radio className="w-3.5 h-3.5 text-[#F59E0B] animate-pulse" />
-          <span>{isAr ? "التتبع الحي (GPS)" : "Live GPS Tracker"}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            disabled={filteredTrips.length === 0}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200/90 text-xs font-bold text-[#0B1736] hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>{isAr ? "تصدير CSV" : "Export CSV"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setLiveTrackerOpen(true)}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0B1736] text-white text-xs font-bold hover:bg-[#142552] transition-colors cursor-pointer"
+          >
+            <Radio className="w-3.5 h-3.5 text-[#F59E0B] animate-pulse" />
+            <span>{isAr ? "التتبع الحي (GPS)" : "Live GPS Tracker"}</span>
+          </button>
+        </div>
       </div>
 
       {errorMsg && (

@@ -1,9 +1,10 @@
-﻿import { useEffect, useState } from "react";
+﻿import { useCallback, useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import {
   LayoutGrid,
   ClipboardCheck,
   UserCheck,
+  Users,
   Route as RouteIcon,
   MapPin,
   AlertTriangle,
@@ -26,28 +27,76 @@ export function Sidebar() {
   const [pendingQueueCount, setPendingQueueCount] = useState<number>(0);
   const [openReportsCount, setOpenReportsCount] = useState<number>(0);
 
-  useEffect(() => {
-    let active = true;
+  const loadCounts = useCallback(async () => {
+    const [queueRes, reportsRes, emergenciesRes, ticketsRes] =
+      await Promise.all([
+        supabase
+          .from("verification_requests")
+          .select("id", { count: "exact", head: true })
+          .in("status", ["submitted", "in_review"]),
+        supabase
+          .from("reports")
+          .select("id", { count: "exact", head: true })
+          .in("status", ["open", "under_review"]),
+        supabase
+          .from("emergency_incidents")
+          .select("id", { count: "exact", head: true })
+          .in("status", ["open", "acknowledged"]),
+        supabase
+          .from("support_tickets")
+          .select("id", { count: "exact", head: true })
+          .not("status", "in", "(resolved,closed)"),
+      ]);
 
-    Promise.all([
-      supabase
-        .from("verification_requests")
-        .select("id", { count: "exact", head: true })
-        .in("status", ["submitted", "in_review"]),
-      supabase
-        .from("reports")
-        .select("id", { count: "exact", head: true })
-        .in("status", ["open", "under_review"]),
-    ]).then(([queueRes, reportsRes]) => {
-      if (!active) return;
-      setPendingQueueCount(queueRes.count ?? 0);
-      setOpenReportsCount(reportsRes.count ?? 0);
-    });
+    setPendingQueueCount(queueRes.count ?? 0);
+    setOpenReportsCount(
+      (reportsRes.count ?? 0) +
+        (emergenciesRes.count ?? 0) +
+        (ticketsRes.count ?? 0),
+    );
+  }, []);
+
+  useEffect(() => {
+    loadCounts();
+  }, [loadCounts]);
+
+  useEffect(() => {
+    const channel = supabase
+      .channel("sidebar-badges-live")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "verification_requests" },
+        () => {
+          loadCounts();
+        },
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "reports" },
+        () => {
+          loadCounts();
+        },
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "emergency_incidents" },
+        () => {
+          loadCounts();
+        },
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "support_tickets" },
+        () => {
+          loadCounts();
+        },
+      )
+      .subscribe();
 
     return () => {
-      active = false;
+      supabase.removeChannel(channel);
     };
-  }, []);
+  }, [loadCounts]);
 
   const displayName =
     profileName?.trim() ||
@@ -89,6 +138,11 @@ export function Sidebar() {
       to: "/drivers",
       label: isAr ? "السائقون المعتمدون" : "Verified Drivers",
       icon: UserCheck,
+    },
+    {
+      to: "/passengers",
+      label: isAr ? "الركاب والتقييمات" : "Passengers & Reviews",
+      icon: Users,
     },
     {
       to: "/trips",
