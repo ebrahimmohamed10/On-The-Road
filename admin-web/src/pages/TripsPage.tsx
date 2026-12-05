@@ -1,7 +1,9 @@
 ﻿import { useCallback, useEffect, useMemo, useState } from "react";
-import { Calendar, Search, Users, X } from "lucide-react";
+
+import { Calendar, Radio, Search, Users, X } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
 import { supabase } from "../lib/supabase";
+import { LiveTripTrackerModal } from "../components/trips/LiveTripTrackerModal";
 
 type TripFilter =
   | "all"
@@ -63,6 +65,7 @@ export default function TripsPage() {
   const [selectedTrip, setSelectedTrip] = useState<TripRow | null>(null);
   const [cancelReason, setCancelReason] = useState("");
   const [cancelling, setCancelling] = useState(false);
+  const [liveTrackerOpen, setLiveTrackerOpen] = useState(false);
 
   const loadTrips = useCallback(async () => {
     setLoading(true);
@@ -290,15 +293,26 @@ export default function TripsPage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold text-[#0B1736]">
-          {isAr ? "الرحلات" : "Trips"}
-        </h1>
-        <p className="text-xs text-slate-400 mt-1">
-          {isAr
-            ? `متابعة جميع الرحلات بين المحافظات (${fmtNum(counts.in_progress)} جارية حالياً)`
-            : `Monitor intercity trips (${counts.in_progress} currently in progress)`}
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-[#0B1736]">
+            {isAr ? "الرحلات" : "Trips"}
+          </h1>
+          <p className="text-xs text-slate-400 mt-1">
+            {isAr
+              ? `متابعة جميع الرحلات بين المحافظات (${fmtNum(counts.in_progress)} جارية حالياً)`
+              : `Monitor intercity trips (${counts.in_progress} currently in progress)`}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setLiveTrackerOpen(true)}
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0B1736] text-white text-xs font-bold hover:bg-[#142552] transition-colors cursor-pointer"
+        >
+          <Radio className="w-3.5 h-3.5 text-[#F59E0B] animate-pulse" />
+          <span>{isAr ? "التتبع الحي (GPS)" : "Live GPS Tracker"}</span>
+        </button>
       </div>
 
       {errorMsg && (
@@ -581,6 +595,11 @@ export default function TripsPage() {
           </div>
         </div>
       )}
+
+      <LiveTripTrackerModal
+        open={liveTrackerOpen}
+        onClose={() => setLiveTrackerOpen(false)}
+      />
     </div>
   );
 }

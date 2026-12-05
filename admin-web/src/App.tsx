@@ -13,6 +13,7 @@ import ComplaintsPage from "./pages/ComplaintsPage";
 import TariffPage from "./pages/TariffPage";
 import PaymentsPage from "./pages/PaymentsPage";
 import AuditPage from "./pages/AuditPage";
+import LocationsPage from "./pages/LocationsPage";
 
 export function PlaceholderPage({ title }: { title: string }) {
   const { lang } = useLanguage();
@@ -42,6 +43,7 @@ export default function App() {
                 <Route path="/review/:id" element={<ReviewPage />} />
                 <Route path="/drivers" element={<DriversPage />} />
                 <Route path="/trips" element={<TripsPage />} />
+                <Route path="/locations" element={<LocationsPage />} />
                 <Route path="/complaints" element={<ComplaintsPage />} />
                 <Route path="/tariff" element={<TariffPage />} />
                 <Route path="/payments" element={<PaymentsPage />} />
