@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Calendar, Download, Radio, Search, Users, X } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
 import { downloadCsv } from "../lib/exportCsv";

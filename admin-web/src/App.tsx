@@ -15,6 +15,8 @@ import TariffPage from "./pages/TariffPage";
 import PaymentsPage from "./pages/PaymentsPage";
 import AuditPage from "./pages/AuditPage";
 import LocationsPage from "./pages/LocationsPage";
+import AccountDeletionsPage from "./pages/AccountDeletionsPage";
+import SettingsPage from "./pages/SettingsPage";
 
 export function PlaceholderPage({ title }: { title: string }) {
   const { lang } = useLanguage();
@@ -49,6 +51,8 @@ export default function App() {
                 <Route path="/complaints" element={<ComplaintsPage />} />
                 <Route path="/tariff" element={<TariffPage />} />
                 <Route path="/payments" element={<PaymentsPage />} />
+                <Route path="/deletions" element={<AccountDeletionsPage />} />
+                <Route path="/settings" element={<SettingsPage />} />
                 <Route path="/audit" element={<AuditPage />} />
               </Route>
             </Route>

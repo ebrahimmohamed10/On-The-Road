@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Car, Search, ShieldAlert, ShieldCheck, Star, X } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";

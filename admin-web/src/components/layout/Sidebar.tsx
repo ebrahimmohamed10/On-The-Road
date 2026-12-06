@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import {
   LayoutGrid,
@@ -10,6 +10,8 @@ import {
   AlertTriangle,
   SlidersHorizontal,
   CreditCard,
+  UserX,
+  Settings,
   FileText,
   LogOut,
 } from "lucide-react";
@@ -26,9 +28,10 @@ export function Sidebar() {
 
   const [pendingQueueCount, setPendingQueueCount] = useState<number>(0);
   const [openReportsCount, setOpenReportsCount] = useState<number>(0);
+  const [pendingDeletionsCount, setPendingDeletionsCount] = useState<number>(0);
 
   const loadCounts = useCallback(async () => {
-    const [queueRes, reportsRes, emergenciesRes, ticketsRes] =
+    const [queueRes, reportsRes, emergenciesRes, ticketsRes, deletionsRes] =
       await Promise.all([
         supabase
           .from("verification_requests")
@@ -46,6 +49,10 @@ export function Sidebar() {
           .from("support_tickets")
           .select("id", { count: "exact", head: true })
           .not("status", "in", "(resolved,closed)"),
+        supabase
+          .from("account_deletion_requests")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "requested"),
       ]);
 
     setPendingQueueCount(queueRes.count ?? 0);
@@ -54,6 +61,7 @@ export function Sidebar() {
         (emergenciesRes.count ?? 0) +
         (ticketsRes.count ?? 0),
     );
+    setPendingDeletionsCount(deletionsRes.count ?? 0);
   }, []);
 
   useEffect(() => {
@@ -175,6 +183,20 @@ export function Sidebar() {
       to: "/payments",
       label: isAr ? "المدفوعات" : "Payments",
       icon: CreditCard,
+    },
+    {
+      to: "/deletions",
+      label: isAr ? "طلبات الحذف" : "Account Deletions",
+      icon: UserX,
+      badge:
+        pendingDeletionsCount > 0
+          ? pendingDeletionsCount.toLocaleString(isAr ? "ar-EG" : "en-US")
+          : undefined,
+    },
+    {
+      to: "/settings",
+      label: isAr ? "إعدادات النظام" : "System Settings",
+      icon: Settings,
     },
     {
       to: "/audit",

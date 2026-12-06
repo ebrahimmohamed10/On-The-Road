@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertTriangle, LifeBuoy, MessageSquareWarning, X } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
 import { supabase } from "../lib/supabase";

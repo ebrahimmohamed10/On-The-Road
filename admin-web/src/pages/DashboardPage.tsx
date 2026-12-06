@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ClipboardCheck, UserPlus, Car, AlertTriangle } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
