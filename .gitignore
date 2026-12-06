@@ -55,3 +55,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+third_party/tesseract_ocr/android/.gradle/
+admin-web.xml
+mobile-app.xml
+supabase-db.xml
