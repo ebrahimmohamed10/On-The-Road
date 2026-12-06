@@ -78,24 +78,28 @@ export default function DashboardPage() {
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    setErrorMsg(null);
+    const id = window.setTimeout(() => {
+      if (!active) return;
+      setLoading(true);
+      setErrorMsg(null);
 
-    supabase
-      .rpc("get_admin_dashboard_overview", { p_days: daysCount })
-      .then(({ data, error }) => {
-        if (!active) return;
-        if (error) {
-          setErrorMsg(error.message);
-          setOverview(null);
-        } else if (data) {
-          setOverview(data as DashboardOverviewData);
-        }
-        setLoading(false);
-      });
+      supabase
+        .rpc("get_admin_dashboard_overview", { p_days: daysCount })
+        .then(({ data, error }) => {
+          if (!active) return;
+          if (error) {
+            setErrorMsg(error.message);
+            setOverview(null);
+          } else if (data) {
+            setOverview(data as DashboardOverviewData);
+          }
+          setLoading(false);
+        });
+    }, 0);
 
     return () => {
       active = false;
+      window.clearTimeout(id);
     };
   }, [daysCount]);
 

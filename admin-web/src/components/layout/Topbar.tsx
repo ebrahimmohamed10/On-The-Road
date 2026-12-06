@@ -214,7 +214,10 @@ export function Topbar() {
   }, [isAr]);
 
   useEffect(() => {
-    loadNotifications();
+    const id = window.setTimeout(() => {
+      void loadNotifications();
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [loadNotifications]);
   useEffect(() => {
     const channel = supabase
@@ -248,19 +251,26 @@ export function Topbar() {
   useEffect(() => {
     const raw = query.trim();
     if (raw.length < 2) {
-      setResults([]);
-      setSearching(false);
-      return;
+      const clearId = window.setTimeout(() => {
+        setResults([]);
+        setSearching(false);
+      }, 0);
+      return () => window.clearTimeout(clearId);
     }
 
     const sanitized = raw.replace(/[,%()]/g, " ").trim();
     if (!sanitized) {
-      setResults([]);
-      return;
+      const clearId = window.setTimeout(() => {
+        setResults([]);
+        setSearching(false);
+      }, 0);
+      return () => window.clearTimeout(clearId);
     }
 
     let active = true;
-    setSearching(true);
+    const startId = window.setTimeout(() => {
+      if (active) setSearching(true);
+    }, 0);
 
     const timer = window.setTimeout(async () => {
       const hexCandidate = sanitized.replace(/^#/, "").toLowerCase();
@@ -457,6 +467,7 @@ export function Topbar() {
 
     return () => {
       active = false;
+      window.clearTimeout(startId);
       window.clearTimeout(timer);
     };
   }, [query, isAr]);

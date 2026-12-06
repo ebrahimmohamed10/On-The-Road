@@ -163,10 +163,15 @@ export default function DriversPage() {
   }, [isAr]);
 
   useEffect(() => {
-    loadDrivers();
+    const id = window.setTimeout(() => {
+      void loadDrivers();
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [loadDrivers]);
 
-  const nowPlus30Days = Date.now() + 30 * 24 * 60 * 60 * 1000;
+  const [nowPlus30Days] = useState(
+    () => Date.now() + 30 * 24 * 60 * 60 * 1000,
+  );
 
   const counts = useMemo(() => {
     return {

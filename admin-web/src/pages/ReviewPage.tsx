@@ -367,10 +367,13 @@ export default function ReviewPage() {
   }, [id, isAr]);
 
   useEffect(() => {
-    setBanner(null);
-    setReason("");
-    setReasonError(false);
-    loadCase();
+    const timer = window.setTimeout(() => {
+      setBanner(null);
+      setReason("");
+      setReasonError(false);
+      void loadCase();
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [loadCase]);
 
   const statusMeta: Record<

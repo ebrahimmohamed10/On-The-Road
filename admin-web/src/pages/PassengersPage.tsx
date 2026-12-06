@@ -187,7 +187,10 @@ export default function PassengersPage() {
   }, [isAr]);
 
   useEffect(() => {
-    loadData();
+    const id = window.setTimeout(() => {
+      void loadData();
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [loadData]);
 
   const stats = useMemo(() => {

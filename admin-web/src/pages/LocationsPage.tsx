@@ -171,7 +171,10 @@ export default function LocationsPage() {
   }, []);
 
   useEffect(() => {
-    fetchData();
+    const id = window.setTimeout(() => {
+      void fetchData();
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [fetchData]);
 
   const cityMap = useMemo(() => {

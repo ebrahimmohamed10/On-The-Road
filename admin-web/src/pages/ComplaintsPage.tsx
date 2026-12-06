@@ -150,7 +150,10 @@ export default function ComplaintsPage() {
   );
 
   useEffect(() => {
-    loadData();
+    const id = window.setTimeout(() => {
+      void loadData();
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [loadData]);
 
   useEffect(() => {
@@ -242,7 +245,7 @@ export default function ComplaintsPage() {
     const actorId = userData.user?.id ?? null;
     const nowIso = new Date().toISOString();
 
-    let updateError: { message: string } | null = null;
+    let updateError: { message: string } | null;
 
     if (selected.source === "reports") {
       const { error } = await supabase

@@ -57,7 +57,10 @@ export function Sidebar() {
   }, []);
 
   useEffect(() => {
-    loadCounts();
+    const id = window.setTimeout(() => {
+      void loadCounts();
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [loadCounts]);
 
   useEffect(() => {

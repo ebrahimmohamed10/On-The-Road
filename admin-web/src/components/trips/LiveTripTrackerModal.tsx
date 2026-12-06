@@ -204,7 +204,9 @@ export function LiveTripTrackerModal({
 
   useEffect(() => {
     if (!open) return;
-    loadLiveTrips();
+    const initId = window.setTimeout(() => {
+      void loadLiveTrips();
+    }, 0);
 
     const channel = supabase
       .channel("admin-live-trip-locations")
@@ -243,6 +245,7 @@ export function LiveTripTrackerModal({
       .subscribe();
 
     return () => {
+      window.clearTimeout(initId);
       supabase.removeChannel(channel);
     };
   }, [open, loadLiveTrips]);

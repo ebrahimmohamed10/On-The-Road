@@ -164,7 +164,10 @@ export default function TripsPage() {
   }, [isAr]);
 
   useEffect(() => {
-    loadTrips();
+    const id = window.setTimeout(() => {
+      void loadTrips();
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [loadTrips]);
 
   const counts = useMemo(() => {

@@ -158,7 +158,10 @@ export default function AuditPage() {
   }, [isAr]);
 
   useEffect(() => {
-    loadAudit();
+    const id = window.setTimeout(() => {
+      void loadAudit();
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [loadAudit]);
 
   const filtered = useMemo(() => {

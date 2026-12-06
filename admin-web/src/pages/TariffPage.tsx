@@ -92,7 +92,10 @@ export default function TariffPage() {
   }, []);
 
   useEffect(() => {
-    loadTariffs();
+    const id = window.setTimeout(() => {
+      void loadTariffs();
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [loadTariffs]);
 
   const fmtNum = (n: number | string) => (isAr ? toArabicDigits(n) : String(n));

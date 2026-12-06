@@ -87,26 +87,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!userId) return;
 
     let active = true;
-    setLoading(true);
+    const id = window.setTimeout(() => {
+      if (!active) return;
+      setLoading(true);
 
-    Promise.all([fetchStaffRole(userId), fetchProfileName(userId)])
-      .then(async ([staffRole, name]) => {
-        if (!active) return;
-        if (!staffRole) {
-          await supabase.auth.signOut();
-          setRole(null);
-          setProfileName(null);
-        } else {
-          setRole(staffRole);
-          setProfileName(name);
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+      Promise.all([fetchStaffRole(userId), fetchProfileName(userId)])
+        .then(async ([staffRole, name]) => {
+          if (!active) return;
+          if (!staffRole) {
+            await supabase.auth.signOut();
+            setRole(null);
+            setProfileName(null);
+          } else {
+            setRole(staffRole);
+            setProfileName(name);
+          }
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+    }, 0);
 
     return () => {
       active = false;
+      window.clearTimeout(id);
     };
   }, [session?.user?.id]);
 
@@ -159,6 +163,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   const ctx = useContext(AuthContext);
   if (!ctx) {
