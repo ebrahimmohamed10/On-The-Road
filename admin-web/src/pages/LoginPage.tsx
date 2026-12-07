@@ -70,22 +70,22 @@ export default function LoginPage() {
             <h2 className="text-3xl sm:text-[38px] font-bold leading-[1.35] tracking-tight">
               {isAr ? (
                 <>
-                  مراجعة هويات السائقين
+                  مركز التحقق من الهوية
                   <br />
-                  والركاب في مكان واحد
+                  واعتماد حسابات السائقين والركاب.
                 </>
               ) : (
                 <>
-                  Review Driver & Passenger
+                  Identity Verification Center
                   <br />
-                  Identities in One Place
+                  &amp; Driver/Passenger Approvals
                 </>
               )}
             </h2>
             <p className="text-sm sm:text-[15px] text-slate-300/90 mt-4 leading-relaxed max-w-md">
               {isAr
-                ? "الحالات بتوصلك بعد الفحص الآلي، والقرار النهائي بتاعك. كل قرار بيتسجل باسمك."
-                : "Cases arrive after automated screening, and the final decision is yours. Every decision is logged under your name."}
+                ? "تخضع الطلبات للفحص الآلي أولاً، ثم تُحال إليك لاتخاذ القرار النهائي، مع تسجيل كل إجراء في سجل النظام باسمك."
+                : "Requests undergo automated screening first, then route to you for the final decision, with every action logged under your name."}
             </p>
           </div>
 
@@ -118,8 +118,8 @@ export default function LoginPage() {
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1 text-start">
             {isAr
-              ? "ادخل بحساب الإدارة المعتمد الخاص بيك"
-              : "Sign in with your authorized staff account"}
+              ? "سجّل الدخول لمتابعة ومراجعة طلبات التوثيق."
+              : "Sign in to follow up and review verification requests."}
           </p>
 
           <form onSubmit={handleSubmit} className="mt-8 space-y-5">
