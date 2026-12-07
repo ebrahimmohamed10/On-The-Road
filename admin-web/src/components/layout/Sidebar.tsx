@@ -212,11 +212,8 @@ export function Sidebar() {
           <img
             src={appLogo}
             alt="On The Road"
-            className="h-14 w-auto mx-auto object-contain rounded-xl"
+            className="h-10 w-auto mx-auto object-contain"
           />
-          <p className="text-[11px] text-slate-400 text-center mt-2.5">
-            {isAr ? "إدارة المرور - الدقهلية" : "Traffic Department - Dakahlia"}
-          </p>
         </div>
 
         <nav className="px-3 mt-2 space-y-1">

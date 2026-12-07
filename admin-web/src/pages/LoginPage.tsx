@@ -1,6 +1,6 @@
-﻿import { useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
-import { Lock, Globe, ShieldCheck, AlertCircle } from "lucide-react";
+import { Lock, Globe, AlertCircle } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
 import { useAuth } from "../context/AuthContext";
 import appLogo from "../assets/app-logo.png";
@@ -62,7 +62,7 @@ export default function LoginPage() {
             <img
               src={appLogo}
               alt="On The Road"
-              className="h-16 w-auto object-contain rounded-xl"
+              className="h-10 w-auto object-contain"
             />
           </div>
 
@@ -89,14 +89,7 @@ export default function LoginPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-slate-400">
-            <ShieldCheck className="w-4 h-4 text-slate-400 shrink-0" />
-            <span>
-              {isAr
-                ? "إدارة المرور • محافظة الدقهلية"
-                : "Traffic Department • Dakahlia Governorate"}
-            </span>
-          </div>
+          <div className="h-4" />
         </div>
       </div>
 
