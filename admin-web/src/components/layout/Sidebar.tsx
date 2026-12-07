@@ -6,7 +6,6 @@ import {
   UserCheck,
   Users,
   Route as RouteIcon,
-  MapPin,
   AlertTriangle,
   SlidersHorizontal,
   CreditCard,
@@ -159,11 +158,6 @@ export function Sidebar() {
       to: "/trips",
       label: isAr ? "الرحلات" : "Trips",
       icon: RouteIcon,
-    },
-    {
-      to: "/locations",
-      label: isAr ? "المدن والمواقف" : "Cities & Stops",
-      icon: MapPin,
     },
     {
       to: "/complaints",
