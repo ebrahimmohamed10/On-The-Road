@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
 import { supabase } from "../lib/supabase";
+import { HierarchyPanel } from "../components/locations/HierarchyPanel";
 
 interface CityRow {
   id: string;
@@ -1019,6 +1020,8 @@ export default function LocationsPage() {
           </div>
         </div>
       )}
+
+      <HierarchyPanel cities={cities} />
     </div>
   );
 }
