@@ -3,6 +3,7 @@ import { LanguageProvider, useLanguage } from "./i18n/LanguageContext";
 import { AuthProvider } from "./context/AuthContext";
 import { ProtectedRoute } from "./auth/ProtectedRoute";
 import { AdminLayout } from "./components/layout/AdminLayout";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import LoginPage from "./pages/LoginPage";
 import DashboardPage from "./pages/DashboardPage";
 import QueuePage from "./pages/QueuePage";
@@ -34,32 +35,34 @@ export function PlaceholderPage({ title }: { title: string }) {
 
 export default function App() {
   return (
-    <LanguageProvider>
-      <AuthProvider>
-        <BrowserRouter>
-          <Routes>
-            <Route path="/login" element={<LoginPage />} />
-            <Route element={<ProtectedRoute />}>
-              <Route element={<AdminLayout />}>
-                <Route path="/" element={<DashboardPage />} />
-                <Route path="/queue" element={<QueuePage />} />
-                <Route path="/review/:id" element={<ReviewPage />} />
-                <Route path="/drivers" element={<DriversPage />} />
-                <Route path="/passengers" element={<PassengersPage />} />
-                <Route path="/trips" element={<TripsPage />} />
-                <Route path="/locations" element={<LocationsPage />} />
-                <Route path="/complaints" element={<ComplaintsPage />} />
-                <Route path="/tariff" element={<TariffPage />} />
-                <Route path="/payments" element={<PaymentsPage />} />
-                <Route path="/deletions" element={<AccountDeletionsPage />} />
-                <Route path="/settings" element={<SettingsPage />} />
-                <Route path="/audit" element={<AuditPage />} />
+    <ErrorBoundary>
+      <LanguageProvider>
+        <AuthProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route path="/login" element={<LoginPage />} />
+              <Route element={<ProtectedRoute />}>
+                <Route element={<AdminLayout />}>
+                  <Route path="/" element={<DashboardPage />} />
+                  <Route path="/queue" element={<QueuePage />} />
+                  <Route path="/review/:id" element={<ReviewPage />} />
+                  <Route path="/drivers" element={<DriversPage />} />
+                  <Route path="/passengers" element={<PassengersPage />} />
+                  <Route path="/trips" element={<TripsPage />} />
+                  <Route path="/locations" element={<LocationsPage />} />
+                  <Route path="/complaints" element={<ComplaintsPage />} />
+                  <Route path="/tariff" element={<TariffPage />} />
+                  <Route path="/payments" element={<PaymentsPage />} />
+                  <Route path="/deletions" element={<AccountDeletionsPage />} />
+                  <Route path="/settings" element={<SettingsPage />} />
+                  <Route path="/audit" element={<AuditPage />} />
+                </Route>
               </Route>
-            </Route>
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </BrowserRouter>
-      </AuthProvider>
-    </LanguageProvider>
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </BrowserRouter>
+        </AuthProvider>
+      </LanguageProvider>
+    </ErrorBoundary>
   );
 }
