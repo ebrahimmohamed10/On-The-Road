@@ -63,29 +63,19 @@ class HeroWelcomeScreen extends ConsumerWidget {
 
                   const SizedBox(height: 12),
 
-                  // الشعار الرسمي + ON THE ROAD + رحلتك أسهل معانا
+                  // الشعار الرسمي الجديد (ON THE ROAD) + رحلتك أسهل معانا
                   Center(
                     child: Column(
                       children: [
                         SizedBox(
-                          width: 82,
-                          height: 82,
+                          width: 190,
+                          height: 145,
                           child: Image.asset(
-                            'assets/images/logo.png',
+                            'assets/images/on_the_road_logo.png',
                             fit: BoxFit.contain,
                           ),
                         ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'ON THE ROAD',
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            color: Colors.white,
-                            letterSpacing: 2.5,
-                            fontWeight: FontWeight.w900,
-                            fontSize: 22,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 10),
                         Text(
                           AppStrings.welcomeHeaderSub(context),
                           style: const TextStyle(
@@ -94,18 +84,18 @@ class HeroWelcomeScreen extends ConsumerWidget {
                             fontWeight: FontWeight.w500,
                           ),
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 10),
 
-                        // خط التمييز الأفقي الصغير كما في Figma
+                        // خط التمييز الأفقي الصغير كما في التصميم
                         Container(
-                          width: 50,
+                          width: 96,
                           height: 3,
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF59E0B),
+                            color: const Color(0xFFE97451),
                             borderRadius: BorderRadius.circular(2),
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFFF59E0B).withValues(alpha: 0.5),
+                                color: const Color(0xFFE97451).withValues(alpha: 0.45),
                                 blurRadius: 6,
                               ),
                             ],
