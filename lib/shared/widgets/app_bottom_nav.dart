@@ -72,7 +72,7 @@ class _AppBottomNavState extends State<AppBottomNav> {
                 context,
                 isSelected: location.startsWith('/passenger/home') ||
                     (widget.currentIndex == 0 && !location.startsWith('/passenger/profile')),
-                icon: Icons.home_rounded,
+                icon: Icons.home_outlined,
                 activeIcon: Icons.home_rounded,
                 label: AppStrings.navHome(context),
                 route: '/passenger/home',
@@ -130,8 +130,8 @@ class _AppBottomNavState extends State<AppBottomNav> {
     required String label,
     required String route,
   }) {
-    final activeColor = const Color(0xFFF59E0B);
-    final inactiveColor = const Color(0xFF94A3B8);
+    final activeColor = const Color(0xFF965900);
+    final inactiveColor = const Color(0xFF5D678C);
 
     return Expanded(
       child: InkWell(
@@ -148,7 +148,7 @@ class _AppBottomNavState extends State<AppBottomNav> {
             children: [
               Icon(
                 isSelected ? activeIcon : icon,
-                size: 22,
+                size: 24,
                 color: isSelected ? activeColor : inactiveColor,
               ),
               const SizedBox(height: 3),
