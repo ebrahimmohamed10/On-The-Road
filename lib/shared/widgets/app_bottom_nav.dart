@@ -72,7 +72,7 @@ class _AppBottomNavState extends State<AppBottomNav> {
                 context,
                 isSelected: location.startsWith('/passenger/home') ||
                     (widget.currentIndex == 0 && !location.startsWith('/passenger/profile')),
-                icon: Icons.home_outlined,
+                icon: Icons.home_rounded,
                 activeIcon: Icons.home_rounded,
                 label: AppStrings.navHome(context),
                 route: '/passenger/home',
@@ -85,16 +85,16 @@ class _AppBottomNavState extends State<AppBottomNav> {
                     location.startsWith('/passenger/payment') ||
                     location.startsWith('/passenger/booking-confirmation') ||
                     widget.currentIndex == 1,
-                icon: Icons.adjust_rounded,
-                activeIcon: Icons.adjust_rounded,
+                icon: Icons.map_outlined,
+                activeIcon: Icons.map_rounded,
                 label: AppStrings.navRides(context),
                 route: '/passenger/bookings',
               ),
               _buildNavItem(
                 context,
                 isSelected: location.startsWith('/chat') || widget.currentIndex == 2,
-                icon: Icons.chat_bubble_outline_rounded,
-                activeIcon: Icons.chat_bubble_rounded,
+                icon: Icons.forum_rounded,
+                activeIcon: Icons.forum_rounded,
                 label: AppStrings.navMessages(context),
                 route: '/chat/inbox',
               ),
@@ -110,7 +110,7 @@ class _AppBottomNavState extends State<AppBottomNav> {
               _buildNavItem(
                 context,
                 isSelected: location.startsWith('/passenger/profile'),
-                icon: Icons.person_outline_rounded,
+                icon: Icons.person_rounded,
                 activeIcon: Icons.person_rounded,
                 label: AppStrings.navAccount(context),
                 route: '/passenger/profile',
