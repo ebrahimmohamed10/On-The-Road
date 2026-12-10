@@ -189,10 +189,9 @@ class _DriverHomeScreenState extends ConsumerState<DriverHomeScreen>
           ],
         ),
         actions: const [
-          NotificationBellButton(),
           Padding(
             padding: EdgeInsetsDirectional.only(end: 8),
-            child:
+            child: NotificationBellButton(),
           ),
         ],
         bottom: TabBar(

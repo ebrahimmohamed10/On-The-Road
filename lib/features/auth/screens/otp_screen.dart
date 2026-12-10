@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_strings.dart';
 import '../services/auth_service.dart';
 import '../services/egyptian_phone_number.dart';
-import '../../../shared/widgets/language_theme_actions.dart';
 
 class OtpScreen extends ConsumerStatefulWidget {
   final String phone;

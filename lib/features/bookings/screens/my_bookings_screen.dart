@@ -88,10 +88,9 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen>
         title: Text(AppStrings.myTrips(context)),
         automaticallyImplyLeading: false,
         actions: const [
-          NotificationBellButton(),
           Padding(
-            padding: EdgeInsetsDirectional.only(end: 16),
-            child:
+            padding: EdgeInsetsDirectional.only(end: 8),
+            child: NotificationBellButton(),
           ),
         ],
         bottom: TabBar(
