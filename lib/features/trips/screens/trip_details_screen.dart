@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_strings.dart';
-import '../../../shared/widgets/language_theme_actions.dart';
 import '../../../shared/widgets/trip_route_map_view.dart';
 
 class TripDetailsScreen extends ConsumerWidget {
@@ -36,12 +35,6 @@ class TripDetailsScreen extends ConsumerWidget {
           },
         ),
         title: Text(AppStrings.tripDetails(context)),
-        actions: const [
-          Padding(
-            padding: EdgeInsetsDirectional.only(end: 16),
-            child: LanguageThemeActions(showThemeToggle: false),
-          ),
-        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),

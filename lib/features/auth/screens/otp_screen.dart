@@ -160,12 +160,6 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
             }
           },
         ),
-        actions: const [
-          Padding(
-            padding: EdgeInsetsDirectional.only(end: 16),
-            child: LanguageThemeActions(showThemeToggle: false),
-          ),
-        ],
       ),
       body: SafeArea(
         child: SingleChildScrollView(

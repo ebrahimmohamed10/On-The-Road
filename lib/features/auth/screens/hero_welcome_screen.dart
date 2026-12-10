@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_strings.dart';
-import '../../../shared/widgets/language_theme_actions.dart';
 
 class HeroWelcomeScreen extends ConsumerWidget {
   const HeroWelcomeScreen({super.key});
@@ -53,15 +52,7 @@ class HeroWelcomeScreen extends ConsumerWidget {
                   child: IntrinsicHeight(
                     child: Column(
                       children: [
-                  // شريط علوي خفيف لزر اللغات والثيم
-                  const Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      LanguageThemeActions(),
-                    ],
-                  ),
-
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 16),
 
                   // الشعار الرسمي الجديد (ON THE ROAD) + رحلتك أسهل معانا
                   Center(

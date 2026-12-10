@@ -111,12 +111,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           icon: Icon(AppStrings.backIcon(context), size: 20),
           onPressed: () => context.go('/auth/login'),
         ),
-        actions: const [
-          Padding(
-            padding: EdgeInsetsDirectional.only(end: 16),
-            child: LanguageThemeActions(showThemeToggle: false),
-          ),
-        ],
       ),
       body: SafeArea(
         child: SingleChildScrollView(

@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/constants/app_strings.dart';
-import '../../../shared/widgets/language_theme_actions.dart';
 import 'in_app_camera_screen.dart';
 import '../services/verification_service.dart';
 import '../services/egyptian_id_ocr.dart';
@@ -461,12 +460,6 @@ class _DriverDocumentsScreenState extends ConsumerState<DriverDocumentsScreen> {
             icon: Icon(AppStrings.backIcon(context), size: 20),
             onPressed: _handleBack,
           ),
-          actions: const [
-            Padding(
-              padding: EdgeInsetsDirectional.only(end: 16),
-              child: LanguageThemeActions(showThemeToggle: false),
-            ),
-          ],
         ),
         body: SafeArea(
           child: SingleChildScrollView(

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_strings.dart';
-import '../../../shared/widgets/language_theme_actions.dart';
 import '../../../shared/widgets/notification_bell_button.dart';
 import '../services/trip_service.dart';
 import '../../../shared/widgets/app_bottom_nav.dart';
@@ -193,7 +192,7 @@ class _DriverHomeScreenState extends ConsumerState<DriverHomeScreen>
           NotificationBellButton(),
           Padding(
             padding: EdgeInsetsDirectional.only(end: 8),
-            child: LanguageThemeActions(showThemeToggle: false),
+            child:
           ),
         ],
         bottom: TabBar(

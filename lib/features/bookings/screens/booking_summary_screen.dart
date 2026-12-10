@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_strings.dart';
-import '../../../shared/widgets/language_theme_actions.dart';
 
 class BookingSummaryScreen extends ConsumerWidget {
   final Map<String, dynamic>? summaryData;
@@ -24,7 +23,6 @@ class BookingSummaryScreen extends ConsumerWidget {
               const Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  LanguageThemeActions(),
                 ],
               ),
 

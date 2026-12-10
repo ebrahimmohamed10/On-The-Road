@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_strings.dart';
-import '../../../shared/widgets/language_theme_actions.dart';
 
 class SeatBookingScreen extends StatefulWidget {
   final Map<String, dynamic>? bookingData;
@@ -100,12 +99,6 @@ class _SeatBookingScreenState extends State<SeatBookingScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(AppStrings.confirmBooking(context)),
-        actions: const [
-          Padding(
-            padding: EdgeInsetsDirectional.only(end: 16),
-            child: LanguageThemeActions(showThemeToggle: false),
-          ),
-        ],
       ),
       body: !hasTrip
           ? Center(

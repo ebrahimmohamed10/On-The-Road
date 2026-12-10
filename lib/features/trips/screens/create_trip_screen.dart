@@ -5,7 +5,6 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/constants/egypt_locations.dart';
 import '../../../shared/widgets/app_state_widgets.dart';
 import '../../../shared/widgets/cascading_location_picker.dart';
-import '../../../shared/widgets/language_theme_actions.dart';
 import '../services/trip_service.dart';
 
 class CreateTripScreen extends ConsumerStatefulWidget {
@@ -275,12 +274,6 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
             }
           },
         ),
-        actions: const [
-          Padding(
-            padding: EdgeInsetsDirectional.only(end: 16),
-            child: LanguageThemeActions(showThemeToggle: false),
-          ),
-        ],
       ),
       body: _loadingCities
           ? const AppLoadingState()

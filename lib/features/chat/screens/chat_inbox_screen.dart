@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_strings.dart';
-import '../../../shared/widgets/language_theme_actions.dart';
 import '../../../shared/widgets/app_bottom_nav.dart';
 import '../../../shared/widgets/app_state_widgets.dart';
 import '../services/chat_service.dart';
@@ -67,12 +66,6 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
       appBar: AppBar(
         title: Text(AppStrings.chatInboxTitle(context)),
         automaticallyImplyLeading: false,
-        actions: const [
-          Padding(
-            padding: EdgeInsetsDirectional.only(end: 16),
-            child: LanguageThemeActions(showThemeToggle: false),
-          ),
-        ],
       ),
       body: Column(
         children: [

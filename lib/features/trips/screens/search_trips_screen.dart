@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/constants/egypt_locations.dart';
 import '../../../shared/widgets/cascading_location_picker.dart';
-import '../../../shared/widgets/language_theme_actions.dart';
 import '../services/trip_service.dart';
 
 class SearchTripsScreen extends ConsumerStatefulWidget {
@@ -98,12 +97,6 @@ class _SearchTripsScreenState extends ConsumerState<SearchTripsScreen> {
           },
         ),
         title: Text(AppStrings.findRide(context)),
-        actions: const [
-          Padding(
-            padding: EdgeInsetsDirectional.only(end: 16),
-            child: LanguageThemeActions(showThemeToggle: false),
-          ),
-        ],
       ),
       body: SafeArea(
         child: SingleChildScrollView(

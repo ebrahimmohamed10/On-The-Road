@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_strings.dart';
 import '../services/auth_service.dart';
 import '../services/egyptian_phone_number.dart';
-import '../../../shared/widgets/language_theme_actions.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -90,12 +89,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             }
           },
         ),
-        actions: const [
-          Padding(
-            padding: EdgeInsetsDirectional.only(end: 16),
-            child: LanguageThemeActions(showThemeToggle: false),
-          ),
-        ],
       ),
       body: SafeArea(
         child: SingleChildScrollView(

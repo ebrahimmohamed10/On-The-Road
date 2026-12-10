@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_strings.dart';
 import '../../../shared/widgets/app_state_widgets.dart';
-import '../../../shared/widgets/language_theme_actions.dart';
 import '../services/trip_service.dart';
 
 class RideResultsScreen extends ConsumerStatefulWidget {
@@ -160,12 +159,6 @@ class _RideResultsScreenState extends ConsumerState<RideResultsScreen> {
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
           overflow: TextOverflow.ellipsis,
         ),
-        actions: const [
-          Padding(
-            padding: EdgeInsetsDirectional.only(end: 16),
-            child: LanguageThemeActions(showThemeToggle: false),
-          ),
-        ],
       ),
       body: Column(
         children: [

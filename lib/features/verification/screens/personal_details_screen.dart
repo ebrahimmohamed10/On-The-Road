@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/constants/app_strings.dart';
-import '../../../shared/widgets/language_theme_actions.dart';
 import '../services/egyptian_id_ocr.dart';
 import '../services/verification_service.dart';
 import 'in_app_camera_screen.dart';
@@ -886,12 +885,6 @@ final dobString = dob.toIso8601String().split('T').first;
             icon: Icon(AppStrings.backIcon(context), size: 20),
             onPressed: _handleBack,
           ),
-          actions: const [
-            Padding(
-              padding: EdgeInsetsDirectional.only(end: 16),
-              child: LanguageThemeActions(showThemeToggle: false),
-            ),
-          ],
         ),
         body: _loadingSavedDetails
             ? const Center(child: CircularProgressIndicator())

@@ -9,7 +9,6 @@ import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/constants/app_strings.dart';
-import '../../../shared/widgets/language_theme_actions.dart';
 
 class IdentityVerificationScreen extends ConsumerStatefulWidget {
   const IdentityVerificationScreen({
@@ -451,12 +450,6 @@ class _IdentityVerificationScreenState
             icon: Icon(AppStrings.backIcon(context), size: 20),
             onPressed: _handleBack,
           ),
-          actions: const [
-            Padding(
-              padding: EdgeInsetsDirectional.only(end: 16),
-              child: LanguageThemeActions(showThemeToggle: false),
-            ),
-          ],
         ),
         body: SafeArea(
           child: Padding(

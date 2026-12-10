@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_strings.dart';
-import '../../../shared/widgets/language_theme_actions.dart';
 import '../../../shared/widgets/notification_bell_button.dart';
 import '../../../shared/widgets/app_bottom_nav.dart';
 import '../../../shared/widgets/app_state_widgets.dart';
@@ -92,7 +91,7 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen>
           NotificationBellButton(),
           Padding(
             padding: EdgeInsetsDirectional.only(end: 16),
-            child: LanguageThemeActions(showThemeToggle: false),
+            child:
           ),
         ],
         bottom: TabBar(
