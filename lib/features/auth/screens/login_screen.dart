@@ -46,9 +46,63 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     setState(() => _isLoading = true);
 
     try {
-      await ref
-          .read(authServiceProvider)
-          .requestPhoneOtp(phone: phone, createUser: false);
+      final authService = ref.read(authServiceProvider);
+      final status = await authService.checkPhoneLoginStatus(phone);
+
+      if (!mounted) return;
+      if (status == 'not_found') {
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              AppStrings.tr(
+                context,
+                ar: 'هذا الرقم غير مسجل. أنشئ حسابًا جديدًا أولاً.',
+                en: 'This phone number is not registered. Please create a new account.',
+              ),
+            ),
+            action: SnackBarAction(
+              label: AppStrings.tr(context, ar: 'إنشاء حساب', en: 'Sign up'),
+              onPressed: () => context.go('/auth/register'),
+            ),
+          ),
+        );
+        return;
+      }
+
+      if (status == 'suspended') {
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              AppStrings.tr(
+                context,
+                ar: 'تم إيقاف هذا الحساب مؤقتًا. يرجى التواصل مع الدعم الفني.',
+                en: 'This account has been suspended. Please contact support.',
+              ),
+            ),
+          ),
+        );
+        return;
+      }
+
+      if (status == 'deletion_pending') {
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              AppStrings.tr(
+                context,
+                ar: 'هذا الحساب قيد الحذف أو الإغلاق حاليًا.',
+                en: 'This account is currently scheduled for deletion.',
+              ),
+            ),
+          ),
+        );
+        return;
+      }
+
+      await authService.requestPhoneOtp(phone: phone, createUser: false);
       if (!mounted) return;
       context.go('/auth/otp', extra: {'phone': phone, 'registration': false});
     } catch (error) {

@@ -136,6 +136,21 @@ class AuthService {
     await _client.rpc('set_requested_account_role', params: {'p_role': role});
   }
 
+  /// Checks if a phone number is registered, suspended, or pending deletion
+  /// before sending a login OTP. Falls back to `'ok'` if the RPC is not yet deployed.
+  Future<String> checkPhoneLoginStatus(String phone) async {
+    try {
+      final res = await _client.rpc(
+        'check_phone_login_status',
+        params: {'p_phone': phone},
+      );
+      if (res is String && res.isNotEmpty) return res;
+    } catch (_) {
+      // Fall back to standard OTP flow if RPC is unavailable
+    }
+    return 'ok';
+  }
+
   Future<AccountDestination> landingDestination({
     bool existingAccount = false,
   }) async {
@@ -146,11 +161,32 @@ class AuthService {
 
     final profile = await _client
         .from('profiles')
-        .select('id, role')
+        .select('id, role, suspended_at')
         .eq('id', user.id)
         .maybeSingle();
     if (profile == null) {
       throw StateError('The signed-in account has no profile.');
+    }
+
+    if (profile['suspended_at'] != null) {
+      await _client.auth.signOut();
+      throw StateError('ACCOUNT_SUSPENDED');
+    }
+
+    try {
+      final deletionReq = await _client
+          .from('account_deletion_requests')
+          .select('id')
+          .eq('user_id', user.id)
+          .inFilter('status', ['requested', 'processing', 'completed'])
+          .limit(1)
+          .maybeSingle();
+      if (deletionReq != null) {
+        await _client.auth.signOut();
+        throw StateError('ACCOUNT_DELETION_PENDING');
+      }
+    } catch (e) {
+      if (e is StateError && e.message == 'ACCOUNT_DELETION_PENDING') rethrow;
     }
 
     if (profile['role'] != 'driver') {
