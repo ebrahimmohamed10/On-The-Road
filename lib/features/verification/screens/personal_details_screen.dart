@@ -876,6 +876,12 @@ final dobString = dob.toIso8601String().split('T').first;
       },
       child: Scaffold(
         appBar: AppBar(
+          centerTitle: true,
+          title: Image.asset(
+            'assets/images/on_the_road_wordmark.png',
+            height: 20,
+            fit: BoxFit.contain,
+          ),
           leading: IconButton(
             icon: Icon(AppStrings.backIcon(context), size: 20),
             onPressed: _handleBack,

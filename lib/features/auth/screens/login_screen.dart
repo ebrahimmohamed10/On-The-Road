@@ -107,15 +107,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               children: [
                 const SizedBox(height: 12),
 
-                // شعار التطبيق الحقيقي
+                // شعار التطبيق الأفقي
                 Center(
-                  child: SizedBox(
-                    width: 76,
-                    height: 76,
-                    child: Image.asset(
-                      'assets/images/logo.png',
-                      fit: BoxFit.contain,
-                    ),
+                  child: Image.asset(
+                    'assets/images/on_the_road_wordmark.png',
+                    height: 24,
+                    fit: BoxFit.contain,
                   ),
                 ),
 
