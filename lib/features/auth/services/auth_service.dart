@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -212,6 +213,18 @@ class AuthService {
         driverProfile?['status'] == 'approved' &&
         driverProfile?['approved_at'] != null;
     if (approved) {
+      try {
+        final marker = File(
+          '${Directory.systemTemp.path}/otr_driver_approved_${user.id}.flag',
+        );
+        if (!marker.existsSync()) {
+          marker.writeAsStringSync(DateTime.now().toIso8601String());
+          return AccountDestination(
+            '/driver/approved',
+            existingAccount: existingAccount,
+          );
+        }
+      } catch (_) {}
       return AccountDestination(
         '/driver/home',
         existingAccount: existingAccount,

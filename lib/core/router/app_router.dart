@@ -15,6 +15,7 @@ import '../../features/auth/screens/register_screen.dart';
 import '../../features/auth/screens/otp_screen.dart';
 import '../../features/verification/screens/personal_details_screen.dart';
 import '../../features/verification/screens/verification_intro_screen.dart';
+import '../../features/verification/screens/driver_approved_screen.dart';
 import '../../features/verification/screens/identity_verification_screen.dart';
 import '../../features/verification/screens/driver_documents_screen.dart';
 import '../../features/verification/screens/verification_submitted_screen.dart';
@@ -179,6 +180,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const VerificationSubmittedScreen(),
       ),
 
+      GoRoute(
+        path: '/driver/approved',
+        builder: (_, state) {
+          final data = state.extra as Map<String, dynamic>? ?? const {};
+          return DriverApprovedScreen(
+            vehicleTitle: data['vehicleTitle'] as String?,
+            vehicleSubtitle: data['vehicleSubtitle'] as String?,
+          );
+        },
+      ),
       GoRoute(
         path: '/driver/home',
         builder: (_, _) => const DriverHomeScreen(),
