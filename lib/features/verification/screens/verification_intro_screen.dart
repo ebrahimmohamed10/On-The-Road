@@ -78,106 +78,135 @@ class _VerificationIntroScreenState extends State<VerificationIntroScreen> {
   }
 
   Widget _buildRequirementsStep(ThemeData theme, bool isAr) {
-    return Column(
-      children: [
-        const SizedBox(height: 8),
-        SizedBox(
-          width: 140,
-          height: 105,
-          child: Image.asset(
-            'assets/images/on_the_road_logo.png',
-            fit: BoxFit.contain,
-            color: theme.brightness == Brightness.dark
-                ? Colors.white
-                : const Color(0xFF0F172A),
-          ),
-        ),
-        const SizedBox(height: 16),
-        Text(
-          isAr
-              ? 'احجز رحلاتك وشارك تكلفة الطريق.'
-              : 'Book your rides and share travel costs.',
-          textAlign: TextAlign.center,
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-            fontSize: 20,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          isAr
-              ? 'يلزم التحقق من هويتك أولاً.'
-              : 'Identity verification is required first.',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 13, color: theme.hintColor),
-        ),
-        const SizedBox(height: 24),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: Text(
-            isAr ? 'ستحتاج' : 'You will need',
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.bold,
+    final isDriver = widget.role == 'driver';
+
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          const SizedBox(height: 8),
+          SizedBox(
+            width: 140,
+            height: 105,
+            child: Image.asset(
+              'assets/images/on_the_road_logo.png',
+              fit: BoxFit.contain,
+              color: theme.brightness == Brightness.dark
+                  ? Colors.white
+                  : const Color(0xFF0F172A),
             ),
           ),
-        ),
-        const SizedBox(height: 12),
-        _buildInfoCard(
-          theme,
-          icon: Icons.badge_outlined,
-          title: isAr ? 'البطاقة الشخصية' : 'National ID',
-          subtitle: isAr
-              ? 'صورة واضحة للأمام والخلف'
-              : 'Clear photo of front and back',
-        ),
-        const SizedBox(height: 12),
-        _buildInfoCard(
-          theme,
-          icon: Icons.face_retouching_natural_rounded,
-          title: isAr ? 'مسح سريع للوجه' : 'Quick face scan',
-          subtitle: isAr
-              ? 'حاول الجلوس في إضاءة جيدة'
-              : 'Try sitting in good lighting',
-        ),
-        const SizedBox(height: 16),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: const Color(0xFF10B981).withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Text(
-            isAr
-                ? 'يُفعّل حسابك فور إتمام التحقق الآلي، وفي حال وجود خطأ يمكنك تقديم تظلم.'
-                : 'Your account activates right after automated verification. If there is an error, you can submit an appeal.',
+          const SizedBox(height: 16),
+          Text(
+            isDriver
+                ? (isAr
+                    ? 'انشر رحلاتك وقسّم تكلفة الطريق'
+                    : 'Publish your rides and share travel costs')
+                : (isAr
+                    ? 'احجز رحلاتك وشارك تكلفة الطريق.'
+                    : 'Book your rides and share travel costs.'),
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 12,
-              color: Color(0xFF047857),
-              height: 1.5,
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.bold,
+              fontSize: 20,
             ),
           ),
-        ),
-        const Spacer(),
-        ElevatedButton(
-          onPressed: _proceed,
-          style: ElevatedButton.styleFrom(
-            minimumSize: const Size(double.infinity, 52),
+          const SizedBox(height: 6),
+          Text(
+            isDriver
+                ? (isAr
+                    ? 'يلزم التأكد من هويتك وعربيتك. الجهات المختصة ستراجع الطلب.'
+                    : 'Your identity and vehicle must be verified before publishing.')
+                : (isAr
+                    ? 'يلزم التحقق من هويتك أولاً.'
+                    : 'Identity verification is required first.'),
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 13, color: theme.hintColor),
           ),
-          child: Text(
-            isAr ? 'ابدأ الاعتماد' : 'Start Verification',
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+          const SizedBox(height: 20),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              isAr ? 'ستحتاج' : 'You will need',
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
-        ),
-        TextButton(
-          onPressed: _skipForNow,
-          child: Text(
-            isAr ? 'لاحقاً' : 'Later',
-            style: TextStyle(color: theme.hintColor, fontSize: 14),
+          const SizedBox(height: 12),
+          _buildInfoCard(
+            theme,
+            icon: Icons.badge_outlined,
+            title: isDriver
+                ? (isAr ? 'البطاقة ورخصة القيادة' : 'National ID & Driver License')
+                : (isAr ? 'البطاقة الشخصية' : 'National ID'),
+            subtitle: isAr
+                ? 'صورة واضحة للأمام والخلف'
+                : 'Clear photo of front and back',
           ),
-        ),
-      ],
+          const SizedBox(height: 12),
+          _buildInfoCard(
+            theme,
+            icon: Icons.face_retouching_natural_rounded,
+            title: isAr ? 'مسح سريع للوجه' : 'Quick face scan',
+            subtitle: isAr
+                ? 'حاول الجلوس في إضاءة جيدة'
+                : 'Try sitting in good lighting',
+          ),
+          if (isDriver) ...[
+            const SizedBox(height: 12),
+            _buildInfoCard(
+              theme,
+              icon: Icons.directions_car_outlined,
+              title: isAr ? 'رخصة العربية وبياناتها' : 'Vehicle License & Details',
+              subtitle: isAr
+                  ? 'الماركة والموديل واللون ورقم اللوحة'
+                  : 'Make, model, color, and plate number',
+            ),
+          ],
+          const SizedBox(height: 16),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: const Color(0xFF10B981).withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Text(
+              isDriver
+                  ? (isAr
+                      ? 'الاعتماد بياخد في العادة يوم أو يومين، وهنبعتلك إشعار أول ما يخلص.'
+                      : 'Approval usually takes 1–2 days. We will notify you once completed.')
+                  : (isAr
+                      ? 'يُفعّل حسابك فور إتمام التحقق الآلي، وفي حال وجود خطأ يمكنك تقديم تظلم.'
+                      : 'Your account activates right after automated verification. If there is an error, you can submit an appeal.'),
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 12,
+                color: Color(0xFF047857),
+                height: 1.5,
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          ElevatedButton(
+            onPressed: _proceed,
+            style: ElevatedButton.styleFrom(
+              minimumSize: const Size(double.infinity, 52),
+            ),
+            child: Text(
+              isAr ? 'ابدأ الاعتماد' : 'Start Verification',
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            ),
+          ),
+          TextButton(
+            onPressed: _skipForNow,
+            child: Text(
+              isAr ? 'لاحقاً' : 'Later',
+              style: TextStyle(color: theme.hintColor, fontSize: 14),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
