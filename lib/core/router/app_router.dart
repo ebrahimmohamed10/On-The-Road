@@ -14,6 +14,7 @@ import '../../features/auth/screens/login_screen.dart';
 import '../../features/auth/screens/register_screen.dart';
 import '../../features/auth/screens/otp_screen.dart';
 import '../../features/verification/screens/personal_details_screen.dart';
+import '../../features/verification/screens/verification_intro_screen.dart';
 import '../../features/verification/screens/identity_verification_screen.dart';
 import '../../features/verification/screens/driver_documents_screen.dart';
 import '../../features/verification/screens/verification_submitted_screen.dart';
@@ -109,6 +110,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
 
       // Verification Flow
+      GoRoute(
+        path: '/verification/intro',
+        builder: (_, state) {
+          final data = state.extra as Map<String, dynamic>? ?? const {};
+          return VerificationIntroScreen(
+            role: data['role'] as String? ?? 'passenger',
+          );
+        },
+      ),
       GoRoute(
         path: '/verification/personal-details',
         builder: (_, state) {

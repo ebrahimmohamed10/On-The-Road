@@ -109,7 +109,7 @@ class AuthService {
       }
 
       return AccountDestination(
-        '/verification/personal-details',
+        '/verification/intro',
         extra: {
           'role': selectedRole,
           if (selectedRole == 'driver') 'driverOnboarding': true,
