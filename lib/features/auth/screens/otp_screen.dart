@@ -283,6 +283,45 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                   ),
                 ),
               ),
+              const SizedBox(height: 16),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surface,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: theme.dividerColor.withValues(alpha: 0.12),
+                  ),
+                ),
+                child: Text(
+                  AppStrings.tr(
+                    context,
+                    ar: 'لن نشارك رقمك مع أي شخص. قد تُطبق رسوم الرسائل.',
+                    en: 'We will never share your number with anyone. Message rates may apply.',
+                  ),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: theme.hintColor,
+                    height: 1.4,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Center(
+                child: Text(
+                  AppStrings.tr(
+                    context,
+                    ar: 'تحتاج إلى مساعدة؟ تواصل معنا',
+                    en: 'Need help? Contact us',
+                  ),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: theme.hintColor,
+                  ),
+                ),
+              ),
             ],
           ),
         ),
