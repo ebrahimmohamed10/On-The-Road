@@ -32,6 +32,7 @@ import '../../features/trips/screens/rate_trip_screen.dart';
 import '../../features/bookings/screens/seat_booking_screen.dart';
 import '../../features/bookings/screens/payment_screen.dart';
 import '../../features/bookings/screens/add_card_screen.dart';
+import '../../features/bookings/screens/booking_cancelled_screen.dart';
 import '../../features/bookings/screens/booking_confirmation_screen.dart';
 import '../../features/bookings/screens/my_bookings_screen.dart';
 import '../../features/profile/screens/profile_screen.dart';
@@ -282,6 +283,18 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/passenger/add-card',
         builder: (_, _) => const AddCardScreen(),
+      ),
+      GoRoute(
+        path: '/passenger/booking-cancelled',
+        builder: (_, state) {
+          final data = state.extra as Map<String, dynamic>? ?? const {};
+          return BookingCancelledScreen(
+            routeLabel: data['routeLabel'] as String? ?? '',
+            departureLabel: data['departureLabel'] as String? ?? '',
+            bookingRef: data['bookingRef'] as String? ?? '',
+            refundedAmount: data['refundedAmount'] as String? ?? '',
+          );
+        },
       ),
       GoRoute(
         path: '/passenger/booking-confirmation',

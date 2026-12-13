@@ -1055,59 +1055,171 @@ class BookedTripDetailsScreen extends ConsumerWidget {
   }
 
   void _showCancelBookingConfirmation(BuildContext context, WidgetRef ref) {
-    showDialog(
+    final isAr = AppStrings.isArabic(context);
+    final reasons = [
+      isAr ? 'غيرت خطتي' : 'Changed my plans',
+      isAr ? 'لقيت وسيلة تانية' : 'Found another ride',
+      isAr ? 'السعر' : 'Price',
+      isAr ? 'سبب تاني' : 'Other reason',
+    ];
+    String selectedReason = reasons.first;
+
+    showModalBottomSheet(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(AppStrings.cancelBookingConfirm(context)),
-        content: Text(AppStrings.cancelBookingSub(context)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(AppStrings.keepBooking(context)),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              Navigator.pop(ctx);
-              final bookingId = tripData?['bookingId']?.toString();
-              if (bookingId != null && bookingId.isNotEmpty) {
-                try {
-                  await ref.read(tripServiceProvider).cancelBooking(bookingId);
-                  ref.invalidate(myBookingsProvider(false));
-                  ref.invalidate(myBookingsProvider(true));
-                } catch (e) {
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(e.toString()),
-                        backgroundColor: const Color(0xFFEF4444),
-                      ),
-                    );
-                  }
-                  return;
-                }
-              }
-              if (context.mounted) {
-                context.go('/passenger/bookings');
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      AppStrings.tr(
-                        context,
-                        ar: 'تم إلغاء الحجز بنجاح',
-                        en: 'Booking cancelled successfully',
-                      ),
-                    ),
-                    backgroundColor: const Color(0xFFEF4444),
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) {
+          final theme = Theme.of(ctx);
+          final totalPrice = tripData?['totalPrice']?.toString() ?? '0';
+          final priceText = '$totalPrice ${isAr ? 'ج.م' : 'EGP'}';
+
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: theme.dividerColor.withValues(alpha: 0.3),
+                    borderRadius: BorderRadius.circular(2),
                   ),
-                );
-              }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFEF4444),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  isAr ? 'إلغاء الحجز؟' : 'Cancel booking?',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  isAr
+                      ? 'اختار السبب عشان نحسن الخدمة.'
+                      : 'Choose a reason to help us improve.',
+                  style: TextStyle(fontSize: 13, color: theme.hintColor),
+                ),
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: reasons.map((r) {
+                    final selected = selectedReason == r;
+                    return ChoiceChip(
+                      label: Text(r),
+                      selected: selected,
+                      selectedColor: const Color(0xFF0F172A),
+                      labelStyle: TextStyle(
+                        color: selected
+                            ? Colors.white
+                            : theme.textTheme.bodyMedium?.color,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12.5,
+                      ),
+                      onSelected: (_) =>
+                          setSheetState(() => selectedReason = r),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 16),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0F172A),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Text(
+                    isAr
+                        ? 'سيرد إليك مبلغ $priceText كاملاً خلال ٣–٥ أيام عمل.'
+                        : '$priceText will be refunded within 3–5 business days.',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: () async {
+                    Navigator.pop(ctx);
+                    final bookingId = tripData?['bookingId']?.toString();
+                    if (bookingId != null && bookingId.isNotEmpty) {
+                      try {
+                        await ref
+                            .read(tripServiceProvider)
+                            .cancelBooking(bookingId);
+                        ref.invalidate(myBookingsProvider(false));
+                        ref.invalidate(myBookingsProvider(true));
+                      } catch (e) {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(e.toString()),
+                              backgroundColor: const Color(0xFFEF4444),
+                            ),
+                          );
+                        }
+                        return;
+                      }
+                    }
+                    if (context.mounted) {
+                      final origin = tripData?['originCity']?.toString() ?? '';
+                      final dest =
+                          tripData?['destinationCity']?.toString() ?? '';
+                      final arrow = isAr ? '←' : '→';
+                      context.go(
+                        '/passenger/booking-cancelled',
+                        extra: {
+                          'routeLabel': '$origin $arrow $dest',
+                          'departureLabel':
+                              tripData?['departureTime']?.toString() ?? '',
+                          'bookingRef': bookingId != null && bookingId.length >= 6
+                              ? '#BK-${bookingId.substring(0, 6).toUpperCase()}'
+                              : '#BK-0000',
+                          'refundedAmount': priceText,
+                        },
+                      );
+                    }
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFDC2626),
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size(double.infinity, 50),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  child: Text(
+                    isAr ? 'تأكيد الإلغاء' : 'Confirm Cancellation',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 46),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  child: Text(isAr ? 'رجوع' : 'Back'),
+                ),
+              ],
             ),
-            child: Text(AppStrings.confirmCancel(context)),
-          ),
-        ],
+          );
+        },
       ),
     );
   }
