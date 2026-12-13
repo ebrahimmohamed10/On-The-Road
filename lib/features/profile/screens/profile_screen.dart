@@ -686,7 +686,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       icon: Icons.directions_car_filled_outlined,
                       title: AppStrings.vehicleInfo(context),
                       onTap: () => context.push(
-                        '/verification/personal-details',
+                        '/verification/intro',
                         extra: {'role': 'driver', 'driverOnboarding': true},
                       ),
                     ),
@@ -700,7 +700,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
                       iconColor: const Color(0xFF10B981),
                       onTap: () => context.push(
-                        '/verification/personal-details',
+                        '/verification/intro',
                         extra: {'role': 'driver', 'driverOnboarding': true},
                       ),
                     ),
