@@ -52,20 +52,26 @@ class _AppBottomNavState extends State<AppBottomNav> {
     final isDriver = _cachedIsDriver ?? false;
     final location = GoRouterState.of(context).matchedLocation;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF131C2E) : Colors.white,
-        border: Border(
-          top: BorderSide(
-            color: theme.dividerColor.withValues(alpha: 0.1),
-            width: 1,
+    return SafeArea(
+      top: false,
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF131C2E) : Colors.white,
+          borderRadius: BorderRadius.circular(32),
+          border: Border.all(
+            color: theme.dividerColor.withValues(alpha: 0.12),
           ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.06),
+              blurRadius: 16,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
-      ),
-      child: SafeArea(
-        top: false,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 60),
+          constraints: const BoxConstraints(minHeight: 62),
           child: Row(
             children: [
               _buildNavItem(
@@ -130,7 +136,8 @@ class _AppBottomNavState extends State<AppBottomNav> {
     required String label,
     required String route,
   }) {
-    final activeColor = const Color(0xFF965900);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final activeColor = isDark ? Colors.white : const Color(0xFF0F172A);
     final inactiveColor = const Color(0xFF5D678C);
 
     return Expanded(
