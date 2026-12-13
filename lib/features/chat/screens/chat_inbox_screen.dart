@@ -16,6 +16,7 @@ class ChatInboxScreen extends ConsumerStatefulWidget {
 class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
+  String _selectedFilter = 'all';
 
   @override
   void dispose() {
@@ -110,6 +111,40 @@ class _ChatInboxScreenState extends ConsumerState<ChatInboxScreen> {
                     width: 1.5,
                   ),
                 ),
+              ),
+            ),
+          ),
+
+          // ─── Filter Chips ────────────────────────────────────
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final entry in [
+                    ('all', AppStrings.tr(context, ar: 'الكل', en: 'All')),
+                    ('riders', AppStrings.tr(context, ar: 'الركاب', en: 'Passengers')),
+                    ('trips', AppStrings.tr(context, ar: 'الرحلات', en: 'Trips')),
+                  ])
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 8),
+                      child: ChoiceChip(
+                        label: Text(entry.$2),
+                        selected: _selectedFilter == entry.$1,
+                        selectedColor: const Color(0xFF0F172A),
+                        labelStyle: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: _selectedFilter == entry.$1
+                              ? Colors.white
+                              : theme.textTheme.bodyMedium?.color,
+                        ),
+                        onSelected: (_) =>
+                            setState(() => _selectedFilter = entry.$1),
+                      ),
+                    ),
+                ],
               ),
             ),
           ),
