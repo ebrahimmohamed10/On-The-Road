@@ -230,7 +230,27 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
       if (!mounted) return;
       setState(() => _isPublishing = false);
 
-      context.go('/driver/home');
+      final isAr = AppStrings.isArabic(context);
+      final originName = _originSelection?.shortLabel(context) ??
+          (_originCity?[isAr ? 'name_ar' : 'name_en']?.toString() ?? '');
+      final destName = _destinationSelection?.shortLabel(context) ??
+          (_destinationCity?[isAr ? 'name_ar' : 'name_en']?.toString() ?? '');
+      final priceVal = _priceController.text.trim();
+      final priceLabel = priceVal.isNotEmpty
+          ? '$priceVal ${isAr ? 'ج.م' : 'EGP'}'
+          : (isAr ? 'حسب المسار' : 'Per route');
+
+      context.go(
+        '/driver/trip-published',
+        extra: {
+          'originCity': originName,
+          'destinationCity': destName,
+          'departureLabel':
+              '${fullDeparture.day}/${fullDeparture.month} • ${fullDeparture.hour.toString().padLeft(2, '0')}:${fullDeparture.minute.toString().padLeft(2, '0')}',
+          'totalSeats': _totalSeats,
+          'pricePerSeat': priceLabel,
+        },
+      );
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(

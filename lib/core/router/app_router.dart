@@ -22,6 +22,7 @@ import '../../features/verification/screens/verification_submitted_screen.dart';
 import '../../features/trips/screens/passenger_home_screen.dart';
 import '../../features/trips/screens/driver_home_screen.dart';
 import '../../features/trips/screens/create_trip_screen.dart';
+import '../../features/trips/screens/trip_published_screen.dart';
 import '../../features/trips/screens/search_trips_screen.dart';
 import '../../features/trips/screens/ride_results_screen.dart';
 import '../../features/trips/screens/trip_details_screen.dart';
@@ -197,6 +198,19 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/driver/create-trip',
         builder: (_, _) => const CreateTripScreen(),
+      ),
+      GoRoute(
+        path: '/driver/trip-published',
+        builder: (_, state) {
+          final data = state.extra as Map<String, dynamic>? ?? const {};
+          return TripPublishedScreen(
+            originCity: data['originCity'] as String? ?? '',
+            destinationCity: data['destinationCity'] as String? ?? '',
+            departureLabel: data['departureLabel'] as String? ?? '',
+            totalSeats: data['totalSeats'] as int? ?? 3,
+            pricePerSeat: data['pricePerSeat'] as String? ?? '',
+          );
+        },
       ),
 
       // Passenger Flow
