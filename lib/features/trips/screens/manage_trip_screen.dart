@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../shared/widgets/app_state_widgets.dart';
-import '../services/trip_service.dart';
 
 class ManageTripScreen extends ConsumerStatefulWidget {
   final String tripId;
@@ -83,7 +82,10 @@ class _ManageTripScreenState extends ConsumerState<ManageTripScreen> {
     if (_updating) return;
     setState(() => _updating = true);
     try {
-      await ref.read(tripServiceProvider).updateTripStatus(widget.tripId, newStatus);
+      await Supabase.instance.client
+          .from('trips')
+          .update({'status': newStatus})
+          .eq('id', widget.tripId);
       await _loadData();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

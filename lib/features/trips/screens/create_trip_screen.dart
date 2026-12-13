@@ -235,10 +235,7 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
           (_originCity?[isAr ? 'name_ar' : 'name_en']?.toString() ?? '');
       final destName = _destinationSelection?.shortLabel(context) ??
           (_destinationCity?[isAr ? 'name_ar' : 'name_en']?.toString() ?? '');
-      final priceVal = _priceController.text.trim();
-      final priceLabel = priceVal.isNotEmpty
-          ? '$priceVal ${isAr ? 'ج.م' : 'EGP'}'
-          : (isAr ? 'حسب المسار' : 'Per route');
+      final priceLabel = isAr ? 'حسب المسار' : 'Per route';
 
       context.go(
         '/driver/trip-published',
