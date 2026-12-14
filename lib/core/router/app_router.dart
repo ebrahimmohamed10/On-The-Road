@@ -24,6 +24,7 @@ import '../../features/trips/screens/driver_home_screen.dart';
 import '../../features/trips/screens/create_trip_screen.dart';
 import '../../features/trips/screens/trip_published_screen.dart';
 import '../../features/trips/screens/manage_trip_screen.dart';
+import '../../features/trips/screens/booking_request_details_screen.dart';
 import '../../features/trips/screens/search_trips_screen.dart';
 import '../../features/trips/screens/ride_results_screen.dart';
 import '../../features/trips/screens/trip_details_screen.dart';
@@ -223,6 +224,13 @@ final routerProvider = Provider<GoRouter>((ref) {
             tripId: state.pathParameters['id']!,
             initialTripData: data,
           );
+        },
+      ),
+      GoRoute(
+        path: '/driver/request-details',
+        builder: (_, state) {
+          final data = state.extra as Map<String, dynamic>? ?? const {};
+          return BookingRequestDetailsScreen(requestData: data);
         },
       ),
 
