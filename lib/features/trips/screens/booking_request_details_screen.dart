@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/constants/app_strings.dart';
-import '../services/trip_service.dart';
 
 class BookingRequestDetailsScreen extends ConsumerStatefulWidget {
   final Map<String, dynamic> requestData;
@@ -26,8 +26,10 @@ class _BookingRequestDetailsScreenState
     if (bookingId == null || _processing) return;
     setState(() => _processing = true);
     try {
-      await ref.read(tripServiceProvider).acceptBookingRequest(bookingId);
-      ref.invalidate(driverBookingRequestsProvider);
+      await Supabase.instance.client
+          .from('bookings')
+          .update({'status': 'confirmed'})
+          .eq('id', bookingId);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -157,10 +159,10 @@ class _BookingRequestDetailsScreenState
                           if (bookingId == null) return;
                           setState(() => _processing = true);
                           try {
-                            await ref
-                                .read(tripServiceProvider)
-                                .rejectBookingRequest(bookingId);
-                            ref.invalidate(driverBookingRequestsProvider);
+                            await Supabase.instance.client
+                                .from('bookings')
+                                .update({'status': 'rejected'})
+                                .eq('id', bookingId);
                             if (!mounted) return;
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
