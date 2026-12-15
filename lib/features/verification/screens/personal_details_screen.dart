@@ -877,7 +877,9 @@ final dobString = dob.toIso8601String().split('T').first;
         appBar: AppBar(
           centerTitle: true,
           title: Image.asset(
-            'assets/images/on_the_road_wordmark.png',
+            Theme.of(context).brightness == Brightness.dark
+                ? 'assets/images/on_the_road_wordmark_light.png'
+                : 'assets/images/on_the_road_wordmark_blue.png',
             height: 20,
             fit: BoxFit.contain,
           ),

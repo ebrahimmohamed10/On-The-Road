@@ -62,7 +62,7 @@ class HeroWelcomeScreen extends ConsumerWidget {
                           width: 190,
                           height: 145,
                           child: Image.asset(
-                            'assets/images/on_the_road_logo.png',
+                            'assets/images/on_the_road_stacked_light.png',
                             fit: BoxFit.contain,
                           ),
                         ),

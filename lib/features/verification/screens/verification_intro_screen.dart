@@ -88,11 +88,10 @@ class _VerificationIntroScreenState extends State<VerificationIntroScreen> {
             width: 140,
             height: 105,
             child: Image.asset(
-              'assets/images/on_the_road_logo.png',
+              theme.brightness == Brightness.dark
+                  ? 'assets/images/on_the_road_stacked_light.png'
+                  : 'assets/images/on_the_road_stacked_blue.png',
               fit: BoxFit.contain,
-              color: theme.brightness == Brightness.dark
-                  ? Colors.white
-                  : const Color(0xFF0F172A),
             ),
           ),
           const SizedBox(height: 16),

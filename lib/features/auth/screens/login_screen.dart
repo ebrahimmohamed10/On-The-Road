@@ -157,7 +157,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 // شعار التطبيق الأفقي
                 Center(
                   child: Image.asset(
-                    'assets/images/on_the_road_wordmark.png',
+                    Theme.of(context).brightness == Brightness.dark
+                        ? 'assets/images/on_the_road_wordmark_light.png'
+                        : 'assets/images/on_the_road_wordmark_blue.png',
                     height: 24,
                     fit: BoxFit.contain,
                   ),
