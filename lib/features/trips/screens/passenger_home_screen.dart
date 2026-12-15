@@ -141,12 +141,32 @@ class PassengerHomeScreen extends ConsumerWidget {
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.trip_origin_rounded, color: Color(0xFF10B981), size: 20),
+                          Container(
+                            width: 10,
+                            height: 10,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFF10B981),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
                           const SizedBox(width: 12),
                           Expanded(
-                            child: Text(
-                              AppStrings.fromCity(context),
-                              style: TextStyle(color: theme.hintColor, fontSize: 14),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  AppStrings.tr(context, ar: 'من', en: 'From'),
+                                  style: TextStyle(color: theme.hintColor, fontSize: 11),
+                                ),
+                                Text(
+                                  AppStrings.tr(context, ar: 'موقعي الحالي', en: 'My current location'),
+                                  style: TextStyle(
+                                    color: theme.colorScheme.onSurface,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
@@ -170,12 +190,32 @@ class PassengerHomeScreen extends ConsumerWidget {
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.location_on_rounded, color: Color(0xFFEF4444), size: 20),
+                          Container(
+                            width: 10,
+                            height: 10,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFFF59E0B),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
                           const SizedBox(width: 12),
                           Expanded(
-                            child: Text(
-                              AppStrings.toCity(context),
-                              style: TextStyle(color: theme.hintColor, fontSize: 14),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  AppStrings.tr(context, ar: 'إلى', en: 'To'),
+                                  style: TextStyle(color: theme.hintColor, fontSize: 11),
+                                ),
+                                Text(
+                                  AppStrings.tr(context, ar: 'اختار وجهتك', en: 'Choose your destination'),
+                                  style: TextStyle(
+                                    color: theme.hintColor,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
@@ -194,7 +234,67 @@ class PassengerHomeScreen extends ConsumerWidget {
               ),
             ),
 
-            const SizedBox(height: 28),
+            const SizedBox(height: 18),
+
+            // بطاقة دعوة السائقين (التصميم الداكن من المرجع)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: const Color(0xFF0F172A),
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    AppStrings.tr(
+                      context,
+                      ar: 'عندك عربية؟ انشر رحلاتك',
+                      en: 'Have a car? Publish your trips',
+                    ),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    AppStrings.tr(
+                      context,
+                      ar: 'وقسّم تكلفة الطريق مع الركاب',
+                      en: 'And share the road cost with passengers',
+                    ),
+                    style: const TextStyle(
+                      color: Color(0xFFCBD5E1),
+                      fontSize: 12,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    height: 36,
+                    child: OutlinedButton(
+                      onPressed: () => context.push('/verification/intro?role=driver'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Colors.white,
+                        side: const BorderSide(color: Colors.white38),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                      ),
+                      child: Text(
+                        AppStrings.tr(context, ar: 'اعرف أكتر', en: 'Learn more'),
+                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 24),
 
             // قسم رحلاتي القادمة
             Row(
