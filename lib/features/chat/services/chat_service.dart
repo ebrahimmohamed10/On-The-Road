@@ -27,6 +27,12 @@ final conversationsProvider =
           table: 'bookings',
           callback: (_) => ref.invalidateSelf(),
         )
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'conversations',
+          callback: (_) => ref.invalidateSelf(),
+        )
         .subscribe();
     ref.onDispose(() => client.removeChannel(channel));
   }
