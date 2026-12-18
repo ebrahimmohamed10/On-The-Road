@@ -190,7 +190,8 @@ class _DriverDocumentsScreenState extends ConsumerState<DriverDocumentsScreen> {
                 widget.faceLeftPath == null ||
                 widget.poseChallengeCompletedAt == null)) ||
         (widget.role == 'driver' &&
-            (_licenseFront == null ||
+            ((_licenseFront == null &&
+                    _savedPaths['driver_license_front'] == null) ||
                 (_licenseBack == null &&
                     _savedPaths['driver_license_back'] == null) ||
                 (_vehicleFront == null &&
@@ -618,13 +619,17 @@ class _DriverDocumentsScreenState extends ConsumerState<DriverDocumentsScreen> {
                     ),
                     file: _vehicleLicenseFront,
                     onTap: () => _capture(
-                      (image) => _vehicleLicenseFront = image,
+                      (image) {
+                        _vehicleLicenseFront = image;
+                        _savedPaths.remove('vehicle_license_front');
+                      },
                       AppStrings.tr(
                         context,
                         ar: 'رخصة السيارة - أمامي',
                         en: 'Vehicle license front',
                       ),
                     ),
+                    savedKey: 'vehicle_license_front',
                   ),
                   const SizedBox(height: 16),
                   _buildUploadCard(
@@ -635,13 +640,17 @@ class _DriverDocumentsScreenState extends ConsumerState<DriverDocumentsScreen> {
                     ),
                     file: _vehicleLicenseBack,
                     onTap: () => _capture(
-                      (image) => _vehicleLicenseBack = image,
+                      (image) {
+                        _vehicleLicenseBack = image;
+                        _savedPaths.remove('vehicle_license_back');
+                      },
                       AppStrings.tr(
                         context,
                         ar: 'رخصة السيارة - خلفي',
                         en: 'Vehicle license back',
                       ),
                     ),
+                    savedKey: 'vehicle_license_back',
                   ),
                   const SizedBox(height: 24),
                   Text(

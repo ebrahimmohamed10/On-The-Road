@@ -147,7 +147,20 @@ class TripService {
     return _defaultCities;
   }
 
-  /// Search by approved city stops, date range, and seat count in the database.
+  Future<Map<String, dynamic>?> getCurrentTariff() async {
+    try {
+      final row = await _client
+          .from('tariff_versions')
+          .select('id, tiers, model_factor_new, model_factor_old, service_fee_pct, traffic_share_pct')
+          .eq('is_current', true)
+          .order('effective_from', ascending: false)
+          .limit(1)
+          .maybeSingle();
+      if (row != null) return Map<String, dynamic>.from(row);
+    } catch (_) {}
+    return null;
+  }
+
   Future<List<Map<String, dynamic>>> searchTrips({
     required String originCityId,
     required String destinationCityId,

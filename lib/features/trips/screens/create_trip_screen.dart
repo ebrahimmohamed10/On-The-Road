@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -35,6 +36,10 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
   int _totalSeats = 4;
   final TextEditingController _notesController = TextEditingController();
   final List<TextEditingController> _priceControllers = [];
+  final List<String> _legRouteKeys = [];
+  final List<double?> _legDistancesKm = [];
+  final List<int?> _suggestedLegPrices = [];
+  List<Map<String, dynamic>> _tariffTiers = [];
 
   String? _selectedVehicleId;
   bool _isPublishing = false;
@@ -59,10 +64,19 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
     try {
       final cities = await service.getActiveCities();
       final vehicles = await service.getDriverVehicles(approvedOnly: true);
+      final tariff = await service.getCurrentTariff();
+      final rawTiers = tariff?['tiers'];
+      final parsedTiers = rawTiers is List
+          ? rawTiers
+              .whereType()
+              .map((item) => Map<String, dynamic>.from(item))
+              .toList()
+          : <Map<String, dynamic>>[];
 
       if (!mounted) return;
       setState(() {
         _cities = cities;
+        _tariffTiers = parsedTiers;
         _originSelection = EgyptLocations.defaultForCityName('Cairo');
         _destinationSelection = EgyptLocations.defaultForCityName('Alexandria');
         _originCity = _findCity(cities, 'القاهرة', 'Cairo') ??
@@ -100,15 +114,123 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
         .toString();
   }
 
-  void _recalculatePriceFields() {
-    final routeLength = 2 + _intermediateStops.length;
-    final legCount = routeLength - 1;
-
-    while (_priceControllers.length < legCount) {
-      _priceControllers.add(TextEditingController(text: '150'));
+  CascadingLocationSelection? _selectionAt(int stopIndex, int totalStops) {
+    if (stopIndex == 0) return _originSelection;
+    if (stopIndex == totalStops - 1) return _destinationSelection;
+    final midIndex = stopIndex - 1;
+    if (midIndex >= 0 && midIndex < _stopSelections.length) {
+      return _stopSelections[midIndex];
     }
+    return null;
+  }
+
+  math.Point<double>? _coordForStop(
+    int stopIndex,
+    int totalStops,
+    Map<String, dynamic> stop,
+  ) {
+    final selection = _selectionAt(stopIndex, totalStops);
+    final coord = selection != null
+        ? EgyptLocations.coordForSelection(selection)
+        : (EgyptLocations.coordForCityName(stop['name_en']?.toString() ?? '') ??
+            EgyptLocations.coordForCityName(stop['name_ar']?.toString() ?? ''));
+    if (coord == null) return null;
+    return math.Point<double>(coord.latitude, coord.longitude);
+  }
+
+  double _estimateRoadKm(math.Point<double> from, math.Point<double> to) {
+    const earthRadiusKm = 6371.0;
+    final dLat = (to.x - from.x) * math.pi / 180.0;
+    final dLng = (to.y - from.y) * math.pi / 180.0;
+    final lat1 = from.x * math.pi / 180.0;
+    final lat2 = to.x * math.pi / 180.0;
+    final h = math.sin(dLat / 2) * math.sin(dLat / 2) +
+        math.cos(lat1) *
+            math.cos(lat2) *
+            math.sin(dLng / 2) *
+            math.sin(dLng / 2);
+    final clampedH = h.clamp(0.0, 1.0);
+    final straightKm = earthRadiusKm *
+        2 *
+        math.atan2(math.sqrt(clampedH), math.sqrt(1 - clampedH));
+    return straightKm * 1.25;
+  }
+
+  double? _toDouble(dynamic value) {
+    if (value is num) return value.toDouble();
+    if (value is String) return double.tryParse(value.trim());
+    return null;
+  }
+
+  int? _suggestedFareForDistance(double distanceKm) {
+    if (_tariffTiers.isEmpty) return null;
+    final parsed = <Map<String, double>>[];
+    for (final tier in _tariffTiers) {
+      final range = tier['range']?.toString().trim() ?? '';
+      final parts = range.split('-');
+      final maxKm = parts.length == 2 ? double.tryParse(parts[1].trim()) : null;
+      final base = _toDouble(tier['base']) ?? 0;
+      final perKm = _toDouble(tier['perKm'] ?? tier['per_km_egp']) ?? 0;
+      parsed.add({
+        'maxKm': maxKm ?? double.infinity,
+        'base': base,
+        'perKm': perKm,
+      });
+    }
+    parsed.sort((a, b) => a['maxKm']!.compareTo(b['maxKm']!));
+    final selected = parsed.firstWhere(
+      (tier) => distanceKm <= tier['maxKm']!,
+      orElse: () => parsed.last,
+    );
+    final raw = selected['base']! + (distanceKm * selected['perKm']!);
+    return math.max(1, raw.round());
+  }
+
+  void _recalculatePriceFields() {
+    final stops = _allRouteStops;
+    final legCount = stops.length > 1 ? stops.length - 1 : 0;
+
     while (_priceControllers.length > legCount) {
       _priceControllers.removeLast().dispose();
+    }
+    if (_legRouteKeys.length > legCount) {
+      _legRouteKeys.removeRange(legCount, _legRouteKeys.length);
+    }
+    if (_legDistancesKm.length > legCount) {
+      _legDistancesKm.removeRange(legCount, _legDistancesKm.length);
+    }
+    if (_suggestedLegPrices.length > legCount) {
+      _suggestedLegPrices.removeRange(legCount, _suggestedLegPrices.length);
+    }
+
+    for (int i = 0; i < legCount; i++) {
+      final fromStop = stops[i];
+      final toStop = stops[i + 1];
+      final fromCoord = _coordForStop(i, stops.length, fromStop);
+      final toCoord = _coordForStop(i + 1, stops.length, toStop);
+      final distanceKm = (fromCoord != null && toCoord != null)
+          ? _estimateRoadKm(fromCoord, toCoord)
+          : null;
+      final suggested =
+          distanceKm != null ? _suggestedFareForDistance(distanceKm) : null;
+      final key =
+          '${fromStop['id']}|${fromCoord?.x.toStringAsFixed(3)},${fromCoord?.y.toStringAsFixed(3)}->${toStop['id']}|${toCoord?.x.toStringAsFixed(3)},${toCoord?.y.toStringAsFixed(3)}';
+
+      if (i >= _priceControllers.length) {
+        _priceControllers.add(
+          TextEditingController(text: suggested?.toString() ?? ''),
+        );
+        _legRouteKeys.add(key);
+        _legDistancesKm.add(distanceKm);
+        _suggestedLegPrices.add(suggested);
+      } else {
+        if (_legRouteKeys[i] != key) {
+          _priceControllers[i].text = suggested?.toString() ?? '';
+          _legRouteKeys[i] = key;
+        }
+        _legDistancesKm[i] = distanceKm;
+        _suggestedLegPrices[i] = suggested;
+      }
     }
   }
 
@@ -174,9 +296,26 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
       Duration(minutes: 150 + (_intermediateStops.length * 45)),
     );
 
-    final legPrices = _priceControllers
-        .map((c) => int.tryParse(c.text.trim()) ?? 150)
-        .toList();
+    final legPrices = <int>[];
+    for (final controller in _priceControllers) {
+      final parsed = int.tryParse(controller.text.trim());
+      if (parsed == null || parsed <= 0) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              AppStrings.tr(
+                context,
+                ar: 'أدخل سعرًا صحيحًا أكبر من صفر لكل مقطع.',
+                en: 'Enter a valid fare greater than zero for each segment.',
+              ),
+            ),
+            backgroundColor: const Color(0xFFEF4444),
+          ),
+        );
+        return;
+      }
+      legPrices.add(parsed);
+    }
 
     final cityIds = _allRouteStops.map((c) => c['id'].toString()).toList();
 
@@ -507,7 +646,6 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
 
                     const SizedBox(height: 16),
 
-                    // ─── Section 4: Segment Prices ────────────────────
                     _buildSectionCard(
                       theme: theme,
                       title: AppStrings.tr(context, ar: 'أسعار المقاطع (جنيه)', en: 'Segment Fares (EGP)'),
@@ -515,32 +653,80 @@ class _CreateTripScreenState extends ConsumerState<CreateTripScreen> {
                       child: Column(
                         children: [
                           for (int i = 0; i < _priceControllers.length; i++) ...[
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 6),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      '${_cityLabel(_allRouteStops[i])} ➔ ${_cityLabel(_allRouteStops[i + 1])}',
-                                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: 100,
-                                    child: TextField(
-                                      controller: _priceControllers[i],
-                                      keyboardType: TextInputType.number,
-                                      textAlign: TextAlign.center,
-                                      decoration: InputDecoration(
-                                        suffixText: AppStrings.currency(context),
-                                        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                            if (i + 1 < _allRouteStops.length)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 6),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Flexible(
+                                                child: Text(
+                                                  _cityLabel(_allRouteStops[i]),
+                                                  overflow: TextOverflow.ellipsis,
+                                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                                ),
+                                              ),
+                                              Padding(
+                                                padding: const EdgeInsets.symmetric(horizontal: 6),
+                                                child: Icon(
+                                                  Icons.arrow_forward_rounded,
+                                                  size: 15,
+                                                  color: theme.hintColor,
+                                                ),
+                                              ),
+                                              Flexible(
+                                                child: Text(
+                                                  _cityLabel(_allRouteStops[i + 1]),
+                                                  overflow: TextOverflow.ellipsis,
+                                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          if (i < _legDistancesKm.length && _legDistancesKm[i] != null)
+                                            Padding(
+                                              padding: const EdgeInsets.only(top: 2),
+                                              child: Text(
+                                                _suggestedLegPrices[i] != null
+                                                    ? AppStrings.tr(
+                                                        context,
+                                                        ar: '~ ${_legDistancesKm[i]!.round()} كم • المقترح ${_suggestedLegPrices[i]} ج.م',
+                                                        en: '~ ${_legDistancesKm[i]!.round()} km • Suggested ${_suggestedLegPrices[i]} EGP',
+                                                      )
+                                                    : AppStrings.tr(
+                                                        context,
+                                                        ar: '~ ${_legDistancesKm[i]!.round()} كم',
+                                                        en: '~ ${_legDistancesKm[i]!.round()} km',
+                                                      ),
+                                                style: TextStyle(fontSize: 11, color: theme.hintColor),
+                                              ),
+                                            ),
+                                        ],
                                       ),
                                     ),
-                                  ),
-                                ],
+                                    const SizedBox(width: 8),
+                                    SizedBox(
+                                      width: 124,
+                                      child: TextField(
+                                        controller: _priceControllers[i],
+                                        keyboardType: TextInputType.number,
+                                        textAlign: TextAlign.center,
+                                        decoration: InputDecoration(
+                                          hintText: AppStrings.tr(context, ar: 'السعر', en: 'Fare'),
+                                          suffixText: AppStrings.currency(context),
+                                          contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
                           ],
                         ],
                       ),

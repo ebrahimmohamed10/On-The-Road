@@ -32,6 +32,17 @@ interface CheckItem {
   result: string;
 }
 
+interface VehicleSummary {
+  id: string;
+  make: string;
+  model: string;
+  color: string;
+  plate: string;
+  manufactureYear: number | null;
+  seats: number;
+  status: string;
+}
+
 interface CaseDetails {
   id: string;
   userId: string;
@@ -48,6 +59,7 @@ interface CaseDetails {
   autoBadgeVariant: "success" | "warning" | "danger";
   checks: CheckItem[];
   documents: DocumentItem[];
+  vehicle: VehicleSummary | null;
   nationalId: string;
   dob: string;
   extractedName: string;
@@ -82,6 +94,10 @@ const DOC_LABELS: Record<string, { ar: string; en: string; isFace?: boolean }> =
     vehicle_right: { ar: "السيارة (يمين)", en: "Vehicle (Right)" },
     vehicle_left: { ar: "السيارة (يسار)", en: "Vehicle (Left)" },
     vehicle_rear: { ar: "السيارة (خلف)", en: "Vehicle (Rear)" },
+    vehicle_exterior_front: { ar: "السيارة (أمام)", en: "Vehicle (Front)" },
+    vehicle_exterior_right: { ar: "السيارة (يمين)", en: "Vehicle (Right)" },
+    vehicle_exterior_left: { ar: "السيارة (يسار)", en: "Vehicle (Left)" },
+    vehicle_exterior_rear: { ar: "السيارة (خلف)", en: "Vehicle (Rear)" },
     vehicle_license_front: {
       ar: "رخصة السيارة (أمام)",
       en: "Vehicle License (Front)",
@@ -91,6 +107,76 @@ const DOC_LABELS: Record<string, { ar: string; en: string; isFace?: boolean }> =
       en: "Vehicle License (Back)",
     },
   };
+
+const CITY_LABELS_AR: Record<string, string> = {
+  mansoura: "المنصورة",
+  cairo: "القاهرة",
+  "new cairo": "القاهرة الجديدة",
+  "nasr city": "مدينة نصر",
+  giza: "الجيزة",
+  "6th of october": "٦ أكتوبر",
+  alexandria: "الإسكندرية",
+  tanta: "طنطا",
+  zagazig: "الزقازيق",
+  dakahlia: "الدقهلية",
+  sharqia: "الشرقية",
+  gharbia: "الغربية",
+  qalyubia: "القليوبية",
+  banha: "بنها",
+  damietta: "دمياط",
+  "port said": "بورسعيد",
+  ismailia: "الإسماعيلية",
+  suez: "السويس",
+  "kafr el sheikh": "كفر الشيخ",
+  menoufia: "المنوفية",
+  "shibin el kom": "شبين الكوم",
+  beheira: "البحيرة",
+  damanhour: "دمنهور",
+  fayoum: "الفيوم",
+  "beni suef": "بني سويف",
+  minya: "المنيا",
+  assiut: "أسيوط",
+  sohag: "سوهاج",
+  qena: "قنا",
+  luxor: "الأقصر",
+  aswan: "أسوان",
+};
+
+const VEHICLE_STATUS_META: Record<
+  string,
+  { ar: string; en: string; pillClass: string }
+> = {
+  draft: {
+    ar: "مسودة",
+    en: "Draft",
+    pillClass: "bg-[#F1F5F9] text-slate-600",
+  },
+  submitted: {
+    ar: "للمراجعة",
+    en: "For Review",
+    pillClass: "bg-[#FEF3C7] text-[#B45309]",
+  },
+  approved: {
+    ar: "معتمدة",
+    en: "Approved",
+    pillClass: "bg-[#DCFCE7] text-[#15803D]",
+  },
+  rejected: {
+    ar: "مرفوضة",
+    en: "Rejected",
+    pillClass: "bg-[#FEE2E2] text-[#DC2626]",
+  },
+  needs_resubmission: {
+    ar: "إعادة تصوير",
+    en: "Needs Re-upload",
+    pillClass: "bg-[#FEF3C7] text-[#B45309]",
+  },
+};
+
+function formatCityName(city: string, isAr: boolean): string {
+  if (!isAr) return city;
+  return CITY_LABELS_AR[city.trim().toLowerCase()] ?? city;
+}
 
 const CHECK_LABELS: Record<string, { ar: string; en: string }> = {
   ocr: { ar: "استخراج البيانات آلياً (OCR)", en: "Automated OCR Extraction" },
@@ -215,6 +301,40 @@ export default function ReviewPage() {
           .limit(1),
       ]);
 
+    const vehicleRes =
+      vr.user_role === "driver"
+        ? await supabase
+            .from("vehicles")
+            .select(
+              "id, make, model, color, plate, manufacture_year, seats, status",
+            )
+            .eq("owner_id", vr.user_id)
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle()
+        : { data: null, error: null };
+
+    const vehicle: VehicleSummary | null = vehicleRes.data
+      ? {
+          id: vehicleRes.data.id,
+          make: vehicleRes.data.make,
+          model: vehicleRes.data.model,
+          color: vehicleRes.data.color,
+          plate: vehicleRes.data.plate,
+          manufactureYear: vehicleRes.data.manufacture_year ?? null,
+          seats: vehicleRes.data.seats,
+          status: vehicleRes.data.status,
+        }
+      : null;
+
+    const vehicleDocsRes = vehicle
+      ? await supabase
+          .from("vehicle_documents")
+          .select("id, document_type, storage_path, version, status")
+          .eq("vehicle_id", vehicle.id)
+          .order("version", { ascending: false })
+      : { data: null, error: null };
+
     const latestByType = new Map<
       string,
       {
@@ -222,20 +342,30 @@ export default function ReviewPage() {
         document_type: string;
         storage_path: string;
         status: string;
+        bucket: "identity-documents" | "vehicle-documents";
       }
     >();
     for (const d of docsRes.data ?? []) {
       if (!latestByType.has(d.document_type)) {
-        latestByType.set(d.document_type, d);
+        latestByType.set(d.document_type, {
+          ...d,
+          bucket: "identity-documents",
+        });
+      }
+    }
+    for (const d of vehicleDocsRes.data ?? []) {
+      if (!latestByType.has(d.document_type)) {
+        latestByType.set(d.document_type, {
+          ...d,
+          bucket: "vehicle-documents",
+        });
       }
     }
 
     const docEntries = Array.from(latestByType.values());
     const signedUrls = await Promise.all(
       docEntries.map((d) =>
-        supabase.storage
-          .from("identity-documents")
-          .createSignedUrl(d.storage_path, 3600),
+        supabase.storage.from(d.bucket).createSignedUrl(d.storage_path, 3600),
       ),
     );
 
@@ -341,10 +471,15 @@ export default function ReviewPage() {
         profileRes.data?.name?.trim() ||
         (isAr ? "مستخدم" : "User"),
       role: vr.user_role === "driver" ? "driver" : "passenger",
-      district:
-        privateRes.data?.city?.trim() ||
-        profileRes.data?.city?.trim() ||
-        (isAr ? "غير محدد" : "Not specified"),
+      district: (() => {
+        const rawCity =
+          privateRes.data?.city?.trim() || profileRes.data?.city?.trim() || "";
+        return rawCity
+          ? formatCityName(rawCity, isAr)
+          : isAr
+            ? "غير محدد"
+            : "Not specified";
+      })(),
       submittedAt: vr.submitted_at,
       phone: profileRes.data?.phone?.trim() || "—",
       caseCode: vr.id.slice(0, 8).toUpperCase(),
@@ -355,6 +490,7 @@ export default function ReviewPage() {
       autoBadgeVariant,
       checks,
       documents,
+      vehicle,
       nationalId: privateRes.data?.national_id ?? "—",
       dob: formattedDob,
       extractedName,
@@ -443,18 +579,45 @@ export default function ReviewPage() {
       p_notes: reason.trim() || null,
     });
 
-    setSubmitting(false);
-
     if (error) {
+      setSubmitting(false);
       setErrorMsg(error.message);
       return;
+    }
+
+    let vehicleErrorMsg: string | null = null;
+    if (currentCase.vehicle && currentCase.vehicle.status === "submitted") {
+      const { error: vError } = await supabase.rpc("review_vehicle", {
+        p_vehicle_id: currentCase.vehicle.id,
+        p_decision: dbDecision,
+        p_notes: reason.trim() || null,
+      });
+      if (vError) {
+        vehicleErrorMsg = vError.message;
+      }
+    }
+
+    setSubmitting(false);
+
+    if (vehicleErrorMsg) {
+      setErrorMsg(
+        isAr
+          ? `تم حفظ قرار الحساب لكن تعذر تحديث حالة السيارة: ${vehicleErrorMsg}`
+          : `Account decision saved, but vehicle review failed: ${vehicleErrorMsg}`,
+      );
     }
 
     if (action === "approved") {
       setBanner({
         status: "approved",
-        messageAr: "تم اعتماد الحساب بنجاح وتسجيل القرار في سجل المراجعة.",
-        messageEn: "Account approved and logged in the audit trail.",
+        messageAr:
+          currentCase.vehicle?.status === "submitted" && !vehicleErrorMsg
+            ? "تم اعتماد الحساب والسيارة بنجاح وتسجيل القرار في سجل المراجعة."
+            : "تم اعتماد الحساب بنجاح وتسجيل القرار في سجل المراجعة.",
+        messageEn:
+          currentCase.vehicle?.status === "submitted" && !vehicleErrorMsg
+            ? "Account and vehicle approved and logged in the audit trail."
+            : "Account approved and logged in the audit trail.",
       });
     } else if (action === "reupload") {
       setBanner({
@@ -469,6 +632,59 @@ export default function ReviewPage() {
         messageEn: `Application rejected (${reason.trim()}).`,
       });
     }
+
+    await loadCase();
+  };
+
+  const handleVehicleDecision = async (
+    action: "approved" | "reupload" | "rejected",
+  ) => {
+    if (!currentCase?.vehicle || submitting) return;
+
+    if ((action === "rejected" || action === "reupload") && !reason.trim()) {
+      setReasonError(true);
+      return;
+    }
+
+    setReasonError(false);
+    setSubmitting(true);
+    setErrorMsg(null);
+
+    const dbDecision =
+      action === "approved"
+        ? "approved"
+        : action === "reupload"
+          ? "needs_resubmission"
+          : "rejected";
+
+    const { error } = await supabase.rpc("review_vehicle", {
+      p_vehicle_id: currentCase.vehicle.id,
+      p_decision: dbDecision,
+      p_notes: reason.trim() || null,
+    });
+
+    setSubmitting(false);
+
+    if (error) {
+      setErrorMsg(error.message);
+      return;
+    }
+
+    setBanner({
+      status: action,
+      messageAr:
+        action === "approved"
+          ? "تم اعتماد السيارة بنجاح."
+          : action === "reupload"
+            ? `تم طلب إعادة تصوير مستندات السيارة (${reason.trim()}).`
+            : `تم رفض السيارة (${reason.trim()}).`,
+      messageEn:
+        action === "approved"
+          ? "Vehicle approved successfully."
+          : action === "reupload"
+            ? `Vehicle re-upload requested (${reason.trim()}).`
+            : `Vehicle rejected (${reason.trim()}).`,
+    });
 
     await loadCase();
   };
@@ -531,6 +747,10 @@ export default function ReviewPage() {
     .filter((d): d is DocumentItem => Boolean(d));
 
   const vehicleDocs = [
+    "vehicle_exterior_front",
+    "vehicle_exterior_right",
+    "vehicle_exterior_left",
+    "vehicle_exterior_rear",
     "vehicle_front",
     "vehicle_right",
     "vehicle_left",
@@ -744,11 +964,16 @@ export default function ReviewPage() {
               {vehicleDocs.length > 0 && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
                   {vehicleDocs.map((doc) =>
-                    renderDocCard(doc, "aspect-[1.6/1]", "object-cover"),
+                    renderDocCard(
+                      doc,
+                      "aspect-[1.6/1]",
+                      doc.documentType.startsWith("vehicle_license_")
+                        ? "object-contain"
+                        : "object-cover",
+                    ),
                   )}
                 </div>
               )}
-
               {extraDocs.length > 0 && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
                   {extraDocs.map((doc) =>
@@ -880,6 +1105,132 @@ export default function ReviewPage() {
               </table>
             </div>
           </div>
+
+          {currentCase.role === "driver" && (
+            <div className="bg-white rounded-2xl border border-slate-100 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+              <div className="flex items-center justify-between gap-2 mb-3.5">
+                <h2 className="text-sm font-bold text-[#0B1736]">
+                  {isAr ? "بيانات السيارة" : "Vehicle Details"}
+                </h2>
+                {currentCase.vehicle && (
+                  <span
+                    className={`px-3 py-1 rounded-full text-[11px] font-semibold ${
+                      (
+                        VEHICLE_STATUS_META[currentCase.vehicle.status] ??
+                        VEHICLE_STATUS_META.draft
+                      ).pillClass
+                    }`}
+                  >
+                    {isAr
+                      ? (
+                          VEHICLE_STATUS_META[currentCase.vehicle.status] ??
+                          VEHICLE_STATUS_META.draft
+                        ).ar
+                      : (
+                          VEHICLE_STATUS_META[currentCase.vehicle.status] ??
+                          VEHICLE_STATUS_META.draft
+                        ).en}
+                  </span>
+                )}
+              </div>
+
+              {!currentCase.vehicle ? (
+                <p className="text-xs text-slate-400 py-1">
+                  {isAr
+                    ? "لا توجد سيارة مسجلة لهذا السائق بعد."
+                    : "No vehicle registered for this driver yet."}
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  <div className="overflow-hidden rounded-xl border border-slate-100">
+                    <table className="w-full text-xs">
+                      <tbody className="divide-y divide-slate-100">
+                        <tr>
+                          <td className="py-2.5 px-3 text-start font-bold text-[#0B1736]">
+                            {isAr ? "الماركة والموديل" : "Make & Model"}
+                          </td>
+                          <td className="py-2.5 px-3 text-end text-slate-600">
+                            {currentCase.vehicle.make}{" "}
+                            {currentCase.vehicle.model}
+                          </td>
+                        </tr>
+                        <tr>
+                          <td className="py-2.5 px-3 text-start font-bold text-[#0B1736]">
+                            {isAr ? "اللون" : "Color"}
+                          </td>
+                          <td className="py-2.5 px-3 text-end text-slate-600">
+                            {currentCase.vehicle.color}
+                          </td>
+                        </tr>
+                        <tr>
+                          <td className="py-2.5 px-3 text-start font-bold text-[#0B1736]">
+                            {isAr ? "رقم اللوحة" : "Plate Number"}
+                          </td>
+                          <td className="py-2.5 px-3 text-end text-slate-600">
+                            {currentCase.vehicle.plate}
+                          </td>
+                        </tr>
+                        <tr>
+                          <td className="py-2.5 px-3 text-start font-bold text-[#0B1736]">
+                            {isAr ? "عدد المقاعد" : "Seats"}
+                          </td>
+                          <td className="py-2.5 px-3 text-end text-slate-600">
+                            {isAr
+                              ? toArabicDigits(currentCase.vehicle.seats)
+                              : currentCase.vehicle.seats}
+                          </td>
+                        </tr>
+                        {currentCase.vehicle.manufactureYear !== null && (
+                          <tr>
+                            <td className="py-2.5 px-3 text-start font-bold text-[#0B1736]">
+                              {isAr ? "سنة الصنع" : "Year"}
+                            </td>
+                            <td className="py-2.5 px-3 text-end text-slate-600">
+                              {isAr
+                                ? toArabicDigits(
+                                    currentCase.vehicle.manufactureYear,
+                                  )
+                                : currentCase.vehicle.manufactureYear}
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {!canTakeAction &&
+                    currentCase.vehicle.status === "submitted" && (
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                        <button
+                          type="button"
+                          disabled={submitting}
+                          onClick={() => handleVehicleDecision("rejected")}
+                          className="px-4 py-2 rounded-xl bg-white border border-[#FCA5A5] text-xs font-bold text-[#DC2626] hover:bg-red-50 disabled:opacity-40 transition-colors cursor-pointer"
+                        >
+                          {isAr ? "رفض السيارة" : "Reject Vehicle"}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={submitting}
+                          onClick={() => handleVehicleDecision("reupload")}
+                          className="px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-[#0B1736] hover:bg-slate-50 disabled:opacity-40 transition-colors cursor-pointer"
+                        >
+                          {isAr ? "إعادة تصوير السيارة" : "Re-upload Vehicle"}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={submitting}
+                          onClick={() => handleVehicleDecision("approved")}
+                          className="px-5 py-2 rounded-xl bg-[#0B1736] hover:bg-[#142759] text-xs font-bold text-white disabled:opacity-40 transition-colors cursor-pointer"
+                        >
+                          {isAr ? "اعتماد السيارة" : "Approve Vehicle"}
+                        </button>
+                      </div>
+                    )}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
 

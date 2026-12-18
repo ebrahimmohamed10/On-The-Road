@@ -50,11 +50,15 @@ class VerificationService {
     required String kind,
     required XFile? file,
     required String? existingPath,
+    String bucket = 'identity-documents',
+    bool duplicateExisting = false,
   }) async {
-    if (file != null) return _upload(userId, kind, file);
+    if (file != null) return _upload(userId, kind, file, bucket: bucket);
     if (existingPath != null && existingPath.isNotEmpty) {
-      // Reuse the same Storage object for unchanged documents. The database
-      // records only changed images as new review versions.
+      if (duplicateExisting) {
+        final bytes = await _client.storage.from(bucket).download(existingPath);
+        return _uploadBytes(userId, kind, bytes, bucket);
+      }
       return existingPath;
     }
     throw ArgumentError('الصورة المطلوبة غير موجودة: $kind');
@@ -67,8 +71,10 @@ class VerificationService {
     required String color,
     required String plate,
     required int seats,
-    required XFile licenseFront,
-    required XFile licenseBack,
+    XFile? licenseFront,
+    XFile? licenseBack,
+    String? existingLicenseFrontPath,
+    String? existingLicenseBackPath,
   }) async {
     final vehicle = await _client
         .from('vehicles')
@@ -83,17 +89,21 @@ class VerificationService {
         .select('id')
         .single();
     final vehicleId = vehicle['id'] as String;
-    final frontPath = await _upload(
-      userId,
-      'vehicle-license-front',
-      licenseFront,
+    final frontPath = await _resolveIdentityImage(
+      userId: userId,
+      kind: 'vehicle-license-front',
+      file: licenseFront,
+      existingPath: existingLicenseFrontPath,
       bucket: 'vehicle-documents',
+      duplicateExisting: true,
     );
-    final backPath = await _upload(
-      userId,
-      'vehicle-license-back',
-      licenseBack,
+    final backPath = await _resolveIdentityImage(
+      userId: userId,
+      kind: 'vehicle-license-back',
+      file: licenseBack,
+      existingPath: existingLicenseBackPath,
       bucket: 'vehicle-documents',
+      duplicateExisting: true,
     );
     await _client.from('vehicle_documents').insert([
       {
@@ -167,8 +177,10 @@ class VerificationService {
     }
     if (role == 'driver' &&
         !resubmittingExistingProfile &&
-        (vehicleLicenseFront == null ||
-            vehicleLicenseBack == null ||
+        ((vehicleLicenseFront == null &&
+                existingDocumentPaths['vehicle_license_front'] == null) ||
+            (vehicleLicenseBack == null &&
+                existingDocumentPaths['vehicle_license_back'] == null) ||
             vehicleMake == null ||
             vehicleModel == null ||
             vehicleColor == null ||
@@ -265,8 +277,12 @@ class VerificationService {
         color: vehicleColor!.trim(),
         plate: vehiclePlate!.trim(),
         seats: vehicleSeats!,
-        licenseFront: vehicleLicenseFront!,
-        licenseBack: vehicleLicenseBack!,
+        licenseFront: vehicleLicenseFront,
+        licenseBack: vehicleLicenseBack,
+        existingLicenseFrontPath:
+            existingDocumentPaths['vehicle_license_front'],
+        existingLicenseBackPath:
+            existingDocumentPaths['vehicle_license_back'],
       );
     }
 
