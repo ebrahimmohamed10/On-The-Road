@@ -158,14 +158,14 @@ class TripDetailsScreen extends ConsumerWidget {
                   ...legs.map(
                     (leg) => _buildSegmentRow(
                       context,
-                      '${leg['from_city']} → ${leg['to_city']}',
+                      '${leg['from_city']} ${AppStrings.isArabic(context) ? '←' : '→'} ${leg['to_city']}',
                       '${leg['price']}',
                     ),
                   ),
                   ...fares.map(
                     (fare) => _buildSegmentRow(
                       context,
-                      '${fare['from_city']} → ${fare['to_city']} (direct fare)',
+                      '${fare['from_city']} ${AppStrings.isArabic(context) ? '←' : '→'} ${fare['to_city']}',
                       '${fare['price']}',
                       isFull: true,
                     ),

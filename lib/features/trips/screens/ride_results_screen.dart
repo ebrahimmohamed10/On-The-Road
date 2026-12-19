@@ -119,6 +119,7 @@ class _RideResultsScreenState extends ConsumerState<RideResultsScreen> {
           ...trip,
           'id': trip['id'].toString(),
           'driverName': driver?['name'] ?? '',
+          'driverAvatar': driver?['avatar_url']?.toString() ?? '',
           'driverRating': (driver?['rating'] as num?)?.toDouble() ?? 0,
           'tripsCount': driver?['trips_count'] ?? 0,
           'carModel': driver?['car_model'] ?? '',
@@ -142,6 +143,7 @@ class _RideResultsScreenState extends ConsumerState<RideResultsScreen> {
     final fromCity = widget.searchParams?['from'] ?? '';
     final toCity = widget.searchParams?['to'] ?? '';
 
+    final arrow = AppStrings.isArabic(context) ? '←' : '→';
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -155,7 +157,7 @@ class _RideResultsScreenState extends ConsumerState<RideResultsScreen> {
           },
         ),
         title: Text(
-          '$fromCity ➔ $toCity',
+          '$fromCity $arrow $toCity',
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
           overflow: TextOverflow.ellipsis,
         ),
@@ -261,12 +263,33 @@ class _RideResultsScreenState extends ConsumerState<RideResultsScreen> {
     );
   }
 
+  String _formatTime(BuildContext context, dynamic raw) {
+    if (raw == null) return '';
+    final str = raw.toString().trim();
+    if (str.isEmpty) return '';
+    final dt = DateTime.tryParse(str)?.toLocal();
+    if (dt == null) return str;
+    final isAr = AppStrings.isArabic(context);
+    final hour = dt.hour > 12 ? dt.hour - 12 : (dt.hour == 0 ? 12 : dt.hour);
+    final minute = dt.minute.toString().padLeft(2, '0');
+    final period = isAr
+        ? (dt.hour >= 12 ? 'م' : 'ص')
+        : (dt.hour >= 12 ? 'PM' : 'AM');
+    return '$hour:$minute $period';
+  }
+
   Widget _buildTripCard(Map<String, dynamic> trip, ThemeData theme) {
-    final waypoints = (trip['waypoints'] as List).join(' ➔ ');
+    final isAr = AppStrings.isArabic(context);
+    final arrow = isAr ? '←' : '→';
+    final waypoints = (trip['waypoints'] as List).join(' $arrow ');
     final searchPriceMinor = (trip['searchPriceMinor'] as num?)?.toInt();
     final displayedFare = searchPriceMinor == null
-        ? 'Choose stops to see fare'
-        : '${searchPriceMinor ~/ 100}.${(searchPriceMinor % 100).toString().padLeft(2, '0')} EGP';
+        ? AppStrings.tr(context, ar: 'اختر المحطات', en: 'Choose stops')
+        : '${(searchPriceMinor / 100).toStringAsFixed(0)} ${AppStrings.tr(context, ar: 'ج.م', en: 'EGP')}';
+    final driverAvatar = (trip['driverAvatar'] ?? '').toString();
+    final carModel = (trip['carModel'] ?? '').toString().trim();
+    final depStr = _formatTime(context, trip['departureTime']);
+    final arrStr = _formatTime(context, trip['arrivalTime']);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -295,40 +318,47 @@ class _RideResultsScreenState extends ConsumerState<RideResultsScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        trip['departureTime'],
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 18,
+                  Flexible(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          depStr,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Icon(
-                        Icons.arrow_forward_rounded,
-                        size: 16,
-                        color: theme.hintColor,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        trip['arrivalTime'],
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 18,
-                        ),
-                      ),
-                    ],
+                        if (arrStr.isNotEmpty) ...[
+                          const SizedBox(width: 6),
+                          Icon(
+                            isAr
+                                ? Icons.arrow_back_rounded
+                                : Icons.arrow_forward_rounded,
+                            size: 16,
+                            color: theme.hintColor,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            arrStr,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
                   const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      displayedFare,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                      textAlign: TextAlign.end,
-                      overflow: TextOverflow.ellipsis,
+                  Text(
+                    displayedFare,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 15,
+                      color: Color(0xFF0F172A),
                     ),
+                    textAlign: TextAlign.end,
                   ),
                 ],
               ),
@@ -366,16 +396,24 @@ class _RideResultsScreenState extends ConsumerState<RideResultsScreen> {
                         CircleAvatar(
                           radius: 18,
                           backgroundColor: const Color(0xFF0F172A),
-                          child: Text(
-                            trip['driverName'].toString().isEmpty
-                                ? '?'
-                                : trip['driverName'].toString().substring(0, 1),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
-                            ),
-                          ),
+                          backgroundImage: driverAvatar.isNotEmpty
+                              ? NetworkImage(driverAvatar)
+                              : null,
+                          child: driverAvatar.isEmpty
+                              ? Text(
+                                  trip['driverName'].toString().isEmpty
+                                      ? '?'
+                                      : trip['driverName']
+                                          .toString()
+                                          .substring(0, 1)
+                                          .toUpperCase(),
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
+                                  ),
+                                )
+                              : null,
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -406,17 +444,19 @@ class _RideResultsScreenState extends ConsumerState<RideResultsScreen> {
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
-                                  const SizedBox(width: 6),
-                                  Flexible(
-                                    child: Text(
-                                      '• ${trip['carModel']}',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        color: theme.hintColor,
+                                  if (carModel.isNotEmpty) ...[
+                                    const SizedBox(width: 6),
+                                    Flexible(
+                                      child: Text(
+                                        '• $carModel',
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          color: theme.hintColor,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
                                       ),
-                                      overflow: TextOverflow.ellipsis,
                                     ),
-                                  ),
+                                  ],
                                 ],
                               ),
                             ],
@@ -444,7 +484,11 @@ class _RideResultsScreenState extends ConsumerState<RideResultsScreen> {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          'Capacity: ${trip["availableSeats"]}',
+                          AppStrings.tr(
+                            context,
+                            ar: 'متاح: ${trip["availableSeats"]}',
+                            en: 'Seats: ${trip["availableSeats"]}',
+                          ),
                           style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,

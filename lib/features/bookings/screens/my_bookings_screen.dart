@@ -260,7 +260,7 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen>
               children: [
                 Expanded(
                   child: Text(
-                    '$from ➔ $to',
+                    '$from ${AppStrings.isArabic(context) ? '←' : '→'} $to',
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
@@ -333,7 +333,7 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen>
                       context.push('/chat/${booking['id']}', extra: {
                         'bookingId': booking['id']?.toString(),
                         'driverName': driverName,
-                        'route': '$from ➔ $to',
+                        'route': '$from ${AppStrings.isArabic(context) ? '←' : '→'} $to',
                         'carModel': car,
                       });
                     },
