@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../../core/constants/app_strings.dart';
 
 class AppBottomNav extends StatefulWidget {
   final int currentIndex;
 
-  const AppBottomNav({
-    super.key,
-    required this.currentIndex,
-  });
+  const AppBottomNav({super.key, required this.currentIndex});
 
   @override
   State<AppBottomNav> createState() => _AppBottomNavState();
@@ -76,8 +74,10 @@ class _AppBottomNavState extends State<AppBottomNav> {
             children: [
               _buildNavItem(
                 context,
-                isSelected: location.startsWith('/passenger/home') ||
-                    (widget.currentIndex == 0 && !location.startsWith('/passenger/profile')),
+                isSelected:
+                    location.startsWith('/passenger/home') ||
+                    (widget.currentIndex == 0 &&
+                        !location.startsWith('/passenger/profile')),
                 icon: Icons.home_outlined,
                 activeIcon: Icons.home_rounded,
                 label: AppStrings.navHome(context),
@@ -85,22 +85,25 @@ class _AppBottomNavState extends State<AppBottomNav> {
               ),
               _buildNavItem(
                 context,
-                isSelected: location.startsWith('/passenger/bookings') ||
+                isSelected:
+                    location.startsWith('/passenger/bookings') ||
                     location.startsWith('/passenger/trip-details') ||
                     location.startsWith('/passenger/booked-trip') ||
                     location.startsWith('/passenger/payment') ||
                     location.startsWith('/passenger/booking-confirmation') ||
                     widget.currentIndex == 1,
-                icon: Icons.map_outlined,
-                activeIcon: Icons.map_rounded,
+                icon: Icons.adjust_rounded,
+                activeIcon: Icons.adjust_rounded,
                 label: AppStrings.navRides(context),
                 route: '/passenger/bookings',
               ),
               _buildNavItem(
                 context,
-                isSelected: location.startsWith('/chat') || widget.currentIndex == 2,
-                icon: Icons.forum_rounded,
-                activeIcon: Icons.forum_rounded,
+                isSelected:
+                    location.startsWith('/chat') || widget.currentIndex == 2,
+                icon: Icons.chat_bubble_outline_rounded,
+                activeIcon: Icons.chat_bubble_rounded,
+                assetPath: 'assets/images/nav_messages.png',
                 label: AppStrings.navMessages(context),
                 route: '/chat/inbox',
               ),
@@ -116,7 +119,7 @@ class _AppBottomNavState extends State<AppBottomNav> {
               _buildNavItem(
                 context,
                 isSelected: location.startsWith('/passenger/profile'),
-                icon: Icons.person_rounded,
+                icon: Icons.person_outline_rounded,
                 activeIcon: Icons.person_rounded,
                 label: AppStrings.navAccount(context),
                 route: '/passenger/profile',
@@ -133,6 +136,7 @@ class _AppBottomNavState extends State<AppBottomNav> {
     required bool isSelected,
     required IconData icon,
     required IconData activeIcon,
+    String? assetPath,
     required String label,
     required String route,
   }) {
@@ -153,11 +157,19 @@ class _AppBottomNavState extends State<AppBottomNav> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                isSelected ? activeIcon : icon,
-                size: 24,
-                color: isSelected ? activeColor : inactiveColor,
-              ),
+              assetPath != null
+                  ? Image.asset(
+                      assetPath,
+                      width: 22,
+                      height: 22,
+                      color: isSelected ? activeColor : inactiveColor,
+                      colorBlendMode: BlendMode.srcIn,
+                    )
+                  : Icon(
+                      isSelected ? activeIcon : icon,
+                      size: 22,
+                      color: isSelected ? activeColor : inactiveColor,
+                    ),
               const SizedBox(height: 3),
               Text(
                 label,
