@@ -47,7 +47,6 @@ class _AppBottomNavState extends State<AppBottomNav> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final isDriver = _cachedIsDriver ?? false;
     final location = GoRouterState.of(context).matchedLocation;
 
     return SafeArea(
@@ -57,9 +56,7 @@ class _AppBottomNavState extends State<AppBottomNav> {
         decoration: BoxDecoration(
           color: isDark ? const Color(0xFF131C2E) : Colors.white,
           borderRadius: BorderRadius.circular(32),
-          border: Border.all(
-            color: theme.dividerColor.withValues(alpha: 0.12),
-          ),
+          border: Border.all(color: theme.dividerColor.withValues(alpha: 0.12)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.06),
@@ -92,8 +89,8 @@ class _AppBottomNavState extends State<AppBottomNav> {
                     location.startsWith('/passenger/payment') ||
                     location.startsWith('/passenger/booking-confirmation') ||
                     widget.currentIndex == 1,
-                icon: Icons.adjust_rounded,
-                activeIcon: Icons.adjust_rounded,
+                icon: Icons.map_outlined,
+                activeIcon: Icons.map_rounded,
                 label: AppStrings.navRides(context),
                 route: '/passenger/bookings',
               ),
@@ -101,21 +98,11 @@ class _AppBottomNavState extends State<AppBottomNav> {
                 context,
                 isSelected:
                     location.startsWith('/chat') || widget.currentIndex == 2,
-                icon: Icons.chat_bubble_outline_rounded,
-                activeIcon: Icons.chat_bubble_rounded,
-                assetPath: 'assets/images/nav_messages.png',
+                icon: Icons.forum_outlined,
+                activeIcon: Icons.forum_rounded,
                 label: AppStrings.navMessages(context),
                 route: '/chat/inbox',
               ),
-              if (isDriver)
-                _buildNavItem(
-                  context,
-                  isSelected: location.startsWith('/driver'),
-                  icon: Icons.dashboard_customize_outlined,
-                  activeIcon: Icons.dashboard_customize_rounded,
-                  label: AppStrings.tr(context, ar: 'السائق', en: 'Driver'),
-                  route: '/driver/home',
-                ),
               _buildNavItem(
                 context,
                 isSelected: location.startsWith('/passenger/profile'),
