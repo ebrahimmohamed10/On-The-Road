@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../shared/widgets/status_badge_icon.dart';
 
 enum _DriverTripStage { ready, verifyPin, enRoute, confirmEnd, completed }
 
@@ -582,19 +583,7 @@ class _ActiveDriverTripScreenState extends State<ActiveDriverTripScreen> {
           child: Column(
             children: [
               const Spacer(),
-              Container(
-                width: 72,
-                height: 72,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF0F172A),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.check_rounded,
-                  color: Color(0xFFF59E0B),
-                  size: 38,
-                ),
-              ),
+              const StatusBadgeIcon.success(size: 84),
               const SizedBox(height: 16),
               Text(
                 AppStrings.tr(

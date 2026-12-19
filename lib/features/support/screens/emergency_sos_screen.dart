@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../shared/widgets/status_badge_icon.dart';
 
 enum _SosStage { idle, countdown, sent, tracking, closed }
 
@@ -465,19 +466,7 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-              Container(
-                width: 68,
-                height: 68,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF0F172A),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.check_rounded,
-                  color: Color(0xFFF59E0B),
-                  size: 36,
-                ),
-              ),
+              const StatusBadgeIcon.success(size: 76),
               const SizedBox(height: 16),
               Text(
                 AppStrings.tr(
@@ -716,19 +705,7 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
           child: Column(
             children: [
               const Spacer(),
-              Container(
-                width: 72,
-                height: 72,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF0F172A),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.check_rounded,
-                  color: Color(0xFFF59E0B),
-                  size: 38,
-                ),
-              ),
+              const StatusBadgeIcon.success(size: 84),
               const SizedBox(height: 20),
               Text(
                 AppStrings.tr(

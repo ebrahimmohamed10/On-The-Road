@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../shared/widgets/status_badge_icon.dart';
 
 enum _SupportView { hub, openReport, submitted, tracking }
 
@@ -342,19 +343,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
           child: Column(
             children: [
               const Spacer(),
-              Container(
-                width: 72,
-                height: 72,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF0F172A),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.check_rounded,
-                  color: Color(0xFFF59E0B),
-                  size: 38,
-                ),
-              ),
+              const StatusBadgeIcon.success(size: 84),
               const SizedBox(height: 18),
               Text(
                 AppStrings.tr(context, ar: 'وصلنا بلاغك', en: 'Report received'),
