@@ -197,6 +197,98 @@ class ChatService {
       }
     } catch (_) {}
 
+    // 3b. Safe fallback: if complex FK joins failed (e.g. RLS or alias mismatch),
+    // fetch bookings directly without nested profile joins.
+    if (conversations.isEmpty) {
+      try {
+        final rawBookings = await _client
+            .from('bookings')
+            .select('id, trip_id, passenger_id, status, pickup_city, dropoff_city, created_at')
+            .order('created_at', ascending: false);
+
+        final tripIds = rawBookings
+            .map((b) => b['trip_id']?.toString())
+            .whereType<String>()
+            .toSet()
+            .toList();
+
+        final Map<String, Map<String, dynamic>> tripsById = {};
+        if (tripIds.isNotEmpty) {
+          final tripRows = await _client
+              .from('trips')
+              .select('id, origin_city, destination_city, departure_time, driver_id')
+              .inFilter('id', tripIds);
+          for (final t in tripRows) {
+            final tid = t['id']?.toString();
+            if (tid != null) tripsById[tid] = Map<String, dynamic>.from(t);
+          }
+        }
+
+        final profileIds = <String>{};
+        for (final b in rawBookings) {
+          final pid = b['passenger_id']?.toString();
+          if (pid != null) profileIds.add(pid);
+          final tid = b['trip_id']?.toString();
+          final tripMap = tid != null ? tripsById[tid] : null;
+          final did = tripMap?['driver_id']?.toString();
+          if (did != null) profileIds.add(did);
+        }
+
+        final Map<String, Map<String, dynamic>> profilesById = {};
+        if (profileIds.isNotEmpty) {
+          try {
+            final profileRows = await _client
+                .from('profiles')
+                .select('id, name, avatar_url, phone')
+                .inFilter('id', profileIds.toList());
+            for (final p in profileRows) {
+              final pid = p['id']?.toString();
+              if (pid != null) profilesById[pid] = Map<String, dynamic>.from(p);
+            }
+          } catch (_) {}
+        }
+
+        for (final b in rawBookings) {
+          final bId = b['id']?.toString();
+          final tId = b['trip_id']?.toString();
+          final passengerId = b['passenger_id']?.toString();
+          final trip = tId != null ? (tripsById[tId] ?? {}) : <String, dynamic>{};
+          final driverId = trip['driver_id']?.toString();
+          final isParticipant = passengerId == user.id || driverId == user.id;
+          if (!isParticipant || bId == null || !existingBookingIds.add(bId)) {
+            continue;
+          }
+          conversations.add({
+            'id': bId,
+            'booking_id': bId,
+            'trip_id': tId,
+            'rider_id': passengerId,
+            'driver_id': driverId,
+            'created_at': b['created_at'],
+            'updated_at': b['created_at'],
+            'booking': {
+              'id': bId,
+              'status': b['status'],
+              'pickup_city': b['pickup_city'],
+              'dropoff_city': b['dropoff_city'],
+            },
+            'trip': {
+              'id': tId,
+              'origin_city': trip['origin_city'],
+              'destination_city': trip['destination_city'],
+              'departure_time': trip['departure_time'],
+            },
+            'driver': driverId != null
+                ? (profilesById[driverId] ?? {'id': driverId, 'name': 'السائق'})
+                : {'id': '', 'name': 'السائق'},
+            'rider': passengerId != null
+                ? (profilesById[passengerId] ?? {'id': passengerId, 'name': 'الراكب'})
+                : {'id': '', 'name': 'الراكب'},
+          });
+        }
+      } catch (_) {}
+    }
+
     // 4. Attach latest message for each conversation
     for (final conv in conversations) {
       final bookingId = conv['booking_id']?.toString();
