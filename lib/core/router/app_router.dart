@@ -20,6 +20,8 @@ import '../../features/verification/screens/identity_verification_screen.dart';
 import '../../features/verification/screens/driver_documents_screen.dart';
 import '../../features/verification/screens/verification_submitted_screen.dart';
 import '../../features/trips/screens/passenger_home_screen.dart';
+import '../../features/support/screens/emergency_sos_screen.dart';
+import '../../features/support/screens/help_support_screen.dart';
 import '../../features/trips/screens/driver_earnings_screen.dart';
 import '../../features/trips/screens/driver_home_screen.dart';
 import '../../features/trips/screens/create_trip_screen.dart';
@@ -203,6 +205,16 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/driver/earnings',
         builder: (_, _) => const DriverEarningsScreen(),
+      ),
+      GoRoute(
+        path: '/support/sos',
+        builder: (_, state) => EmergencySosScreen(
+          tripId: state.uri.queryParameters['tripId'],
+        ),
+      ),
+      GoRoute(
+        path: '/support/help',
+        builder: (_, _) => const HelpSupportScreen(),
       ),
       GoRoute(
         path: '/driver/create-trip',
