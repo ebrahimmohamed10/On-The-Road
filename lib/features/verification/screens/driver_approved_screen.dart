@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../shared/widgets/status_badge_icon.dart';
 
 class DriverApprovedScreen extends StatelessWidget {
   final String? vehicleTitle;
@@ -24,19 +25,7 @@ class DriverApprovedScreen extends StatelessWidget {
           child: Column(
             children: [
               const Spacer(flex: 2),
-              Container(
-                width: 96,
-                height: 96,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF10B981).withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.check_circle_rounded,
-                  color: Color(0xFF10B981),
-                  size: 62,
-                ),
-              ),
+              const StatusBadgeIcon.success(size: 112),
               const SizedBox(height: 24),
               Text(
                 isAr ? 'تم اعتمادك كسائق' : 'You are approved as a driver',
