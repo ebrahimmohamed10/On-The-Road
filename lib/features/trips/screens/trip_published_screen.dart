@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../shared/widgets/status_badge_icon.dart';
 
 class TripPublishedScreen extends StatelessWidget {
   final String originCity;
@@ -31,19 +32,7 @@ class TripPublishedScreen extends StatelessWidget {
           child: Column(
             children: [
               const Spacer(flex: 2),
-              Container(
-                width: 92,
-                height: 92,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF10B981).withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.check_circle_rounded,
-                  color: Color(0xFF10B981),
-                  size: 58,
-                ),
-              ),
+              const StatusBadgeIcon.success(size: 112),
               const SizedBox(height: 22),
               Text(
                 isAr ? 'تم نشر رحلتك' : 'Your trip is published',
