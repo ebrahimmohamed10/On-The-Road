@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../shared/widgets/status_badge_icon.dart';
 
 class BookingCancelledScreen extends StatelessWidget {
   final String routeLabel;
@@ -28,19 +29,7 @@ class BookingCancelledScreen extends StatelessWidget {
           child: Column(
             children: [
               const Spacer(flex: 2),
-              Container(
-                width: 88,
-                height: 88,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF0F172A),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.check_rounded,
-                  color: Colors.white,
-                  size: 48,
-                ),
-              ),
+              const StatusBadgeIcon.success(size: 112),
               const SizedBox(height: 22),
               Text(
                 isAr ? 'تم إلغاء حجزك' : 'Your booking is cancelled',

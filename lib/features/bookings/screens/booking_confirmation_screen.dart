@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_strings.dart';
+import '../../../shared/widgets/status_badge_icon.dart';
 import '../../../shared/widgets/app_bottom_nav.dart';
 
 class BookingConfirmationScreen extends ConsumerWidget {
@@ -86,26 +87,7 @@ class BookingConfirmationScreen extends ConsumerWidget {
             // ==========================================
             // 1. الدائرة الخضراء وعبارة نجاح إرسال الطلب
             // ==========================================
-            Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                color: const Color(0xFFDCFCE7),
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF10B981).withValues(alpha: 0.15),
-                    blurRadius: 20,
-                    spreadRadius: 2,
-                  ),
-                ],
-              ),
-              child: const Icon(
-                Icons.check_rounded,
-                color: Color(0xFF16A34A),
-                size: 38,
-              ),
-            ),
+            const StatusBadgeIcon.success(size: 112),
             const SizedBox(height: 18),
 
             Text(
