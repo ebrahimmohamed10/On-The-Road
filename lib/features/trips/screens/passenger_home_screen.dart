@@ -35,26 +35,35 @@ class PassengerHomeScreen extends ConsumerWidget {
   Widget _buildEmptyUpcoming(BuildContext context, ThemeData theme) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: theme.dividerColor.withValues(alpha: 0.12),
+          color: theme.dividerColor.withValues(alpha: 0.14),
         ),
       ),
       child: Column(
         children: [
-          Icon(Icons.event_available_rounded, size: 36, color: theme.hintColor.withValues(alpha: 0.5)),
-          const SizedBox(height: 10),
           Text(
-            AppStrings.tr(context, ar: 'لا توجد رحلات قادمة حالياً', en: 'No upcoming trips right now'),
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: theme.hintColor),
+            AppStrings.tr(context, ar: 'مفيش رحلات جاية', en: 'No upcoming trips'),
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              color: theme.colorScheme.onSurface,
+            ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           Text(
-            AppStrings.tr(context, ar: 'احجز رحلتك القادمة بين المحافظات الآن بسهولة', en: 'Book your next intercity ride easily'),
-            style: TextStyle(fontSize: 12, color: theme.hintColor.withValues(alpha: 0.8)),
+            AppStrings.tr(
+              context,
+              ar: 'أول ما تحجز رحلة هتظهر هنا',
+              en: 'Your next booked trip will appear here',
+            ),
+            style: TextStyle(
+              fontSize: 12,
+              color: theme.hintColor,
+            ),
           ),
         ],
       ),
@@ -67,46 +76,57 @@ class PassengerHomeScreen extends ConsumerWidget {
     final upcomingAsync = ref.watch(myBookingsProvider(false));
 
     return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Image.asset(
-              'assets/images/logo.png',
-              width: 30,
-              height: 30,
-              fit: BoxFit.contain,
-            ),
-            const SizedBox(width: 10),
-            Text(AppStrings.appName(context)),
-          ],
-        ),
-        automaticallyImplyLeading: false,
-        actions: const [
-          Padding(
-            padding: EdgeInsetsDirectional.only(end: 8),
-            child: NotificationBellButton(),
-          ),
-        ],
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              AppStrings.tr(context, ar: 'أهلاً بك 👋', en: 'Welcome 👋'),
-              style: theme.textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                fontSize: 26,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // الترويسة: التحية + زر الإشعارات الدائري
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          AppStrings.tr(context, ar: 'أهلاً بك', en: 'Welcome'),
+                          style: theme.textTheme.headlineMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 24,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          AppStrings.tr(
+                            context,
+                            ar: 'رايح فين النهارده؟',
+                            en: 'Where are you heading today?',
+                          ),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.hintColor,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surface,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: theme.dividerColor.withValues(alpha: 0.14),
+                      ),
+                    ),
+                    child: const Center(child: NotificationBellButton()),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              AppStrings.tr(context, ar: 'إلى أين وجهتك القادمة اليوم؟', en: 'Where are you heading today?'),
-              style: theme.textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 24),
+              const SizedBox(height: 20),
 
             // بطاقة البحث عن رحلة
             Container(
@@ -236,58 +256,88 @@ class PassengerHomeScreen extends ConsumerWidget {
 
             const SizedBox(height: 18),
 
-            // بطاقة دعوة السائقين (التصميم الداكن من المرجع)
+            // بطاقة دعوة السائقين (التصميم الداكن المطابق لـ Figma)
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
                 color: const Color(0xFF0F172A),
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(20),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Row(
                 children: [
-                  Text(
-                    AppStrings.tr(
-                      context,
-                      ar: 'عندك عربية؟ انشر رحلاتك',
-                      en: 'Have a car? Publish your trips',
-                    ),
-                    style: const TextStyle(
+                  Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
                       color: Colors.white,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Icon(
+                      Icons.directions_car_rounded,
+                      color: Color(0xFF0F172A),
+                      size: 28,
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    AppStrings.tr(
-                      context,
-                      ar: 'وقسّم تكلفة الطريق مع الركاب',
-                      en: 'And share the road cost with passengers',
-                    ),
-                    style: const TextStyle(
-                      color: Color(0xFFCBD5E1),
-                      fontSize: 12,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    height: 36,
-                    child: OutlinedButton(
-                      onPressed: () => context.push('/verification/intro?role=driver'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        side: const BorderSide(color: Colors.white38),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          AppStrings.tr(
+                            context,
+                            ar: 'عندك عربية؟ انشر رحلاتك',
+                            en: 'Have a car? Publish your trips',
+                          ),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                      ),
-                      child: Text(
-                        AppStrings.tr(context, ar: 'اعرف أكتر', en: 'Learn more'),
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-                      ),
+                        const SizedBox(height: 4),
+                        Text(
+                          AppStrings.tr(
+                            context,
+                            ar: 'وقسّم تكلفة الطريق مع الركاب',
+                            en: 'And share the road cost with passengers',
+                          ),
+                          style: const TextStyle(
+                            color: Color(0xFFCBD5E1),
+                            fontSize: 12,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          height: 36,
+                          child: ElevatedButton(
+                            onPressed: () =>
+                                context.push('/verification/intro?role=driver'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              foregroundColor: const Color(0xFF0F172A),
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 18),
+                            ),
+                            child: Text(
+                              AppStrings.tr(
+                                context,
+                                ar: 'اعرف أكتر',
+                                en: 'Learn more',
+                              ),
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -449,6 +499,7 @@ class PassengerHomeScreen extends ConsumerWidget {
               },
             ),
           ],
+        ),
         ),
       ),
       bottomNavigationBar: const AppBottomNav(currentIndex: 0),
