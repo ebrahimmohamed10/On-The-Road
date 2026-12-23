@@ -3,6 +3,7 @@ class AppConstants {
 
   static const String appName = 'On the Road';
   static const String appNameAr = 'على الطريق';
+  static const int splashBackgroundHex = 0xFF141A78;
 
   // Supply public client configuration at build/run time. Never use a
   // Supabase service_role key in a Flutter client.
